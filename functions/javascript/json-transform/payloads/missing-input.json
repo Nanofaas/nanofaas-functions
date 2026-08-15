@@ -1,7 +1,9 @@
 {
-  "description": "json transform missing data object",
-  "input": {},
+  "description": "rejects missing group field",
+  "input": {
+    "data": []
+  },
   "expected": {
-    "error": "Field 'data' must be a JSON object"
+    "error": "Fields 'data' (array) and 'groupBy' (string) are required"
   }
 }
