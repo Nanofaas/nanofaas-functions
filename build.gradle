@@ -12,5 +12,4 @@ if (providers.gradleProperty('recipe').isPresent()) {
     if (!tasks.names.contains('assembleRecipe')) {
         throw new GradleException('Set -PnanofaasPluginDir or NANOFAAS_PLUGIN_DIR to the v3 plugin checkout')
     }
-    apply from: 'gradle/recipe-inputs.gradle'
 }

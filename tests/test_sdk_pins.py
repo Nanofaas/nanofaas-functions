@@ -62,3 +62,38 @@ def test_prepare_rejects_linked_output(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="overwrite"):
         prepare.prepare(project, "python", ROOT / ".nanofaas/sdk", {}, tmp_path)
     assert marker.read_text() == "unchanged"
+
+
+@pytest.mark.parametrize("sdk,output", [
+    ("rust", ".nanofaas/config.toml"),
+    ("rust", ".nanofaas/crates"),
+    ("javascript", "sdk.tgz"),
+    ("go", "vendor"),
+])
+def test_linked_native_output(tmp_path, monkeypatch, sdk, output):
+    monkeypatch.setattr(prepare, "ROOT", tmp_path)
+    project = tmp_path / "consumer"
+    project.mkdir()
+    source = PROJECT.parent / sdk
+    for name in ("deploy.yaml", "Dockerfile", "Cargo.toml", "Cargo.lock", "package-lock.json"):
+        if (source / name).is_file():
+            shutil.copyfile(source / name, project / name)
+    target = project / output
+    target.parent.mkdir(exist_ok=True)
+    marker = tmp_path / "keep"
+    marker.write_text("unchanged")
+    target.symlink_to(marker)
+    # No native command should be reached for a linked output.
+    monkeypatch.setattr(prepare, "prepare_go", lambda *_: pytest.fail("launched go"))
+    monkeypatch.setattr(prepare, "pack_node", lambda *_: pytest.fail("launched npm"))
+    real_run = prepare.run
+
+    def stop_cargo(path, *args, **kwargs):
+        if args[0] == "cargo":
+            pytest.fail("launched cargo")
+        return real_run(path, *args, **kwargs)
+
+    monkeypatch.setattr(prepare, "run", stop_cargo)
+    with pytest.raises(ValueError, match="overwrite"):
+        prepare.prepare(project, sdk, ROOT / ".nanofaas/sdk", {}, tmp_path)
+    assert marker.read_text() == "unchanged"

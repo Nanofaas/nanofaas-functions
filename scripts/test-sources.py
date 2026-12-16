@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+from uuid import uuid4
 
 from prepare import ROOT, output, read, require, run
 
@@ -33,6 +34,46 @@ def check(work, name, component, *options, reject=None):
     require(entry["files"], "Expected a staged Java Lite distribution")
     print(f"PASS {name} built {entry['name']}/{entry['sdk']}")
     return entry
+
+
+def test_external_python(work, git):
+    family = work / "python-family"
+    family.mkdir()
+    data = run(ROOT, "git", "archive", "HEAD:functions/word-stats", "function.yaml", "python",
+               stdout=subprocess.PIPE).stdout
+    run(family, "tar", "-xf", "-", input=data)
+    source = {"version": read(family / "function.yaml")["version"]}
+    if git:
+        source.update(git=family.as_uri(), rev=commit(family))
+    else:
+        source.update(path=family.name)
+        stale = family / "python/.nanofaas/sdk/sdks/python/pyproject.toml"
+        stale.parent.mkdir(parents=True)
+        stale.write_text("invalid SDK")
+    name = "python-git" if git else "python-local"
+    tag = "contract-" + uuid4().hex
+    repository = "localhost:5000/nanofaas/" + name
+    reference = repository + "/word-stats:" + tag
+    recipe = work / (name + ".yaml")
+    recipe.write_text(json.dumps({
+        "schemaVersion": 3, "name": name, "registry": {"repository": repository, "tag": tag},
+        "functions": [{"name": "word-stats", "sdk": "python", "source": source,
+                       "container": {"image": "word-stats"}}],
+    }))
+    try:
+        run(ROOT, "./gradlew", "assembleRecipe", f"-Precipe={recipe}")
+        entry, = read(ROOT / "build/recipes" / name / "distribution.json")["components"]
+        pin = read(family / "python/deploy.yaml")["sdkSource"]
+        require(entry["source"]["local"] and entry["sdkSource"]["revision"] == pin["rev"]
+                and entry["image"]["reference"] == reference, str(entry))
+        run(ROOT, "docker", "run", "--rm", "--entrypoint", "python", reference,
+            "-c", "from nanofaas.runtime.app import app")
+        if not git:
+            require(stale.read_text() == "invalid SDK", "Modified external SDK input")
+        print(f"PASS {name} built with pinned Python SDK")
+    finally:
+        if output(ROOT, "docker", "image", "ls", "-q", reference):
+            run(ROOT, "docker", "image", "rm", reference)
 
 
 def test_sources(work):
@@ -81,9 +122,15 @@ def test_sources(work):
     external = check(work, "catalog-fork", dict(selected, source=source))
     require(external["source"]["revision"] == source["rev"]
             and external["sdkSource"]["origin"] == pin["git"], "Wrong source in distribution")
+    require(external["source"]["local"] and external["sdkSource"]["local"], "Unmarked local Git input")
+    check(work, "local-git", dict(selected, source=source), "--dry-run", "publishRecipe",
+          reject="refuses local sources or overrides")
     check(work, "official-conflict", dict(component, source=source), reject="Expected official SDK")
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
         test_sources(Path(work).resolve())
+    for git in (False, True):
+        with tempfile.TemporaryDirectory() as work:
+            test_external_python(Path(work).resolve(), git)

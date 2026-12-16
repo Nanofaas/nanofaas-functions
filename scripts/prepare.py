@@ -126,16 +126,26 @@ def prepare_go(project, sdk_root, pin):
 def prepare(project, sdk, sdk_root, archives, temp):
     deploy = read(project / "deploy.yaml")
     pin = deploy["sdkSource"]
-    verify_checkout(sdk_root, pin)
     require(deploy["catalog"]["runtime"] == ("exec" if sdk == "bash" else sdk), "Mismatched runtime")
     if "buildFrom" in deploy:
         shared = ROOT / "functions" / deploy["buildFrom"] / sdk
         require(shared.resolve().parent.parent == ROOT / "functions" and sdk == "rust", "Invalid shared build")
         require(read(shared / "deploy.yaml")["sdkSource"] == pin, "Shared build SDK mismatch")
         project = shared
+    stage_inputs(project, sdk, sdk_root, pin, archives, temp)
+
+
+def stage_inputs(project, sdk, sdk_root, pin, archives, temp):
+    verify_checkout(sdk_root, pin)
     verify_docker((project / "Dockerfile").read_text(), sdk)
     if sdk in ("python", "rust"):
         verify_lock(project, sdk, pin)
+    outputs = {"rust": (".nanofaas/config.toml", ".nanofaas/crates"),
+               "javascript": ("sdk.tgz",), "go": ("vendor",)}
+    for relative in outputs.get(sdk, ()):
+        target = project / relative
+        require(target.resolve() == target and not (target / ".git").exists(),
+                f"Refusing to overwrite a linked output or checkout in {target}")
     if sdk in ("python", "bash"):
         path = "sdks/python" if sdk == "python" else "runtimes/watchdog"
         dest = project / ".nanofaas/sdk"

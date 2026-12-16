@@ -48,8 +48,12 @@ sibling checkout. The root check works without this plugin.
 
 These recipes build local images for Java Lite and Python, just the service,
 or five handler variants respectively. Assembly does not push images. Local
-inputs are for development only. External projects must prepare their own
-build contexts and declare their SDK origin as well as the revision.
+inputs are for development only. Declare the SDK origin and revision in
+external projects too. For non-Java SDKs the plugin calls
+`gradle/prepare-recipe-inputs.py` with the selected SDK checkout. External
+sources get isolated Docker contexts in `build/recipe-inputs`. Generated
+dependencies are rebuilt and linked external inputs are rejected. Use
+`./gradlew clean` to remove those contexts.
 
 ```sh
 python3 scripts/test-recipes.py
