@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "92014ed759f3953f5cc5a42eedcecd5fb6328338", subdirectory = "sdks/python" }
+nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "392fd9213c0556d3888fd80d18b9914336bc5f67", subdirectory = "sdks/python" }
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 

@@ -30,6 +30,17 @@ def test_lock_mismatch(tmp_path, file):
         prepare.verify_lock(tmp_path, sdk, PIN)
 
 
+def test_catalog_sdk_pins():
+    prepare.verify_checkout(ROOT / ".nanofaas/sdk", PIN)
+    manifests = [*ROOT.glob("functions/*/*/deploy.yaml"), *ROOT.glob("services/*/*/deploy.yaml")]
+    for manifest in manifests:
+        deploy = prepare.read(manifest)
+        assert deploy["sdkSource"] == PIN, manifest.relative_to(ROOT)
+        sdk = deploy["catalog"]["runtime"]
+        if sdk in ("python", "rust") and "buildFrom" not in deploy:
+            prepare.verify_lock(manifest.parent, sdk, PIN)
+
+
 def test_docker_sdk():
     docker = (PROJECT / "Dockerfile").read_text()
     prepare.verify_docker(docker, "python")
