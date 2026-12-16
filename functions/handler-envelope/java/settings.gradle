@@ -1,0 +1,29 @@
+import groovy.json.JsonSlurper
+
+rootProject.name = 'handler-envelope'
+
+// A recipe passes its own checkout. Direct builds use the catalog's Git submodule.
+def sdk = file(providers.environmentVariable('NANOFAAS_SDK').getOrElse('../../../.nanofaas/sdk')).canonicalFile
+if (!new File(sdk, '.git').exists()) {
+    throw new GradleException('Initialize the SDK submodule or set NANOFAAS_SDK to its pinned checkout')
+}
+def git = { String... args ->
+    providers.exec {
+        workingDir sdk
+        commandLine(['git'] + args.toList())
+    }.standardOutput.asText.get().trim()
+}
+def json = new JsonSlurper()
+def pin = json.parse(file('deploy.yaml')).sdkSource
+def origin = git('config', '--get', 'remote.origin.url')
+if (origin.replaceFirst(/(\.git)?\/?$/, '') != pin.git.replaceFirst(/(\.git)?\/?$/, '')) {
+    throw new GradleException("SDK origin differs from ${pin.git}")
+}
+if (git('rev-parse', 'HEAD') != pin.rev || git('status', '--porcelain', '--untracked-files=normal')) {
+    throw new GradleException("Expected a clean SDK checkout at ${pin.rev}")
+}
+if (json.parse(new File(sdk, 'catalog.yaml')).version != pin.version) {
+    throw new GradleException("SDK version differs from ${pin.version}")
+}
+gradle.ext.sdkVersion = pin.version
+includeBuild(sdk)

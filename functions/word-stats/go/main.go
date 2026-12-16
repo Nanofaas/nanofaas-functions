@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/miciav/nanofaas/function-sdk-go/nanofaas"
+	"github.com/Nanofaas/nanofaas-sdks/sdks/go/nanofaas"
 )
 
 func main() {
@@ -46,7 +46,7 @@ func toMap(input any) map[string]any {
 	}
 }
 
-// The shared word-stats-runtime-v1 contract; see docs/word-stats-contract.md.
+// The shared word-stats-runtime-v1 contract; see ../tests/runtime-contract.json.
 func analyze(text string, topN float64) map[string]any {
 	frequencies := map[string]int{}
 	var word strings.Builder

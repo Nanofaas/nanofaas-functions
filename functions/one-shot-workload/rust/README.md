@@ -1,6 +1,17 @@
 # One-shot calibration workload
 
-Build from the repository root with `docker build -f functions/rust/one-shot-workload/Dockerfile -t nanofaas-one-shot-workload .`.
+From this directory, run the tests and prepare the locked crates before building.
+
+```sh
+cargo test --locked
+mkdir -p .nanofaas
+cargo vendor --locked --versioned-dirs .nanofaas/crates > .nanofaas/config.toml
+docker build -t nanofaas-one-shot-workload .
+```
+
+Use `--build-arg FUNCTION_HANDLER=one-shot-sort` to select a different default
+handler in the image. All variants compile the same binary.
+
 Run with `NANOFAAS_MAX_CONCURRENT_HANDLERS=1`, explicit container CPU and memory limits,
 and a unique execution ID and dispatch-attempt header for each invocation.
 Input is `{ "iterations": 1000000, "working_set_bytes": 1048576, "seed": 42 }`.

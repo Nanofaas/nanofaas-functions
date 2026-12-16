@@ -16,7 +16,7 @@ function createContext(): HandlerContext {
 }
 
 test("handleRomanNumeral satisfies the shared contract", async () => {
-    const fixture = JSON.parse(await readFile("../../test-data/roman-numeral/correctness.json", "utf8"));
+    const fixture = JSON.parse(await readFile("../tests/correctness.json", "utf8"));
     for (const contractCase of fixture.cases) {
         const actual = await handleRomanNumeral(createContext(), { input: contractCase.input });
         if (contractCase.expectedStatusCode) {

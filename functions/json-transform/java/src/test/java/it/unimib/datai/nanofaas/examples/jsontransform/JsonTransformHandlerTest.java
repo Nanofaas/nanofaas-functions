@@ -25,7 +25,7 @@ class JsonTransformHandlerTest {
     @SuppressWarnings("unchecked")
     void satisfiesSharedContract() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode cases = mapper.readTree(Path.of("../..", "test-data", "json-transform", "correctness.json").toFile()).get("cases");
+        JsonNode cases = mapper.readTree(Path.of("..", "tests", "correctness.json").toFile()).get("cases");
         for (JsonNode contractCase : cases) {
             Object input = mapper.convertValue(contractCase.get("input"), Object.class);
             Object result = handler.handle(new InvocationRequest(input, null));

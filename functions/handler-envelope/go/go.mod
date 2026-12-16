@@ -1,8 +1,8 @@
-module github.com/miciav/nanofaas/functions/go/handler-envelope
+module github.com/Nanofaas/nanofaas-functions/functions/handler-envelope/go
 
 go 1.26.0
 
-require github.com/miciav/nanofaas/function-sdk-go v0.0.0
+require github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.0
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
@@ -16,5 +16,3 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
-
-replace github.com/miciav/nanofaas/function-sdk-go => ../../../sdks/go

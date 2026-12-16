@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/miciav/nanofaas/function-sdk-go/nanofaas"
+	"github.com/Nanofaas/nanofaas-sdks/sdks/go/nanofaas"
 )
 
 func TestSharedContract(t *testing.T) {
@@ -19,7 +19,7 @@ func TestSharedContract(t *testing.T) {
 			ExpectedStatusCode *int   `json:"expectedStatusCode"`
 		} `json:"cases"`
 	}
-	data, err := os.ReadFile("../../test-data/roman-numeral/correctness.json")
+	data, err := os.ReadFile("../tests/correctness.json")
 	if err != nil {
 		t.Fatal(err)
 	}

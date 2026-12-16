@@ -1,11 +1,12 @@
 # Builds a static musl binary on the target platform, as runtimes/watchdog does.
 FROM docker.io/library/rust:1.100-alpine AS build
 RUN apk add --no-cache musl-dev ca-certificates
-COPY sdks/rust /src/sdks/rust
-COPY functions/rust/word-stats /src/functions/rust/word-stats
-WORKDIR /src/functions/rust/word-stats
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY .nanofaas/ .nanofaas/
+COPY src/ src/
 RUN RUST_TARGET="$(uname -m)-unknown-linux-musl" && \
-    RUSTFLAGS='-C target-feature=+crt-static' cargo build --release --target "$RUST_TARGET" && \
+    RUSTFLAGS='-C target-feature=+crt-static' cargo --config .nanofaas/config.toml build --locked --offline --release --target "$RUST_TARGET" && \
     cp "target/${RUST_TARGET}/release/word-stats" /out
 
 FROM scratch

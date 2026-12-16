@@ -4,6 +4,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import it.unimib.datai.nanofaas.common.model.InvocationRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 
@@ -18,11 +20,12 @@ class WordStatsHandlerTest {
 
     private final WordStatsHandler handler = new WordStatsHandler();
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"correctness.json", "runtime-contract.json"})
     @SuppressWarnings("unchecked")
-    void satisfiesSharedContract() throws Exception {
+    void satisfiesSharedContract(String fixture) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode cases = mapper.readTree(Path.of("../..", "test-data", "word-stats", "runtime-contract.json").toFile()).get("cases");
+        JsonNode cases = mapper.readTree(Path.of("..", "tests", fixture).toFile()).get("cases");
         for (JsonNode contractCase : cases) {
             Object input = mapper.convertValue(contractCase.get("input"), Object.class);
             Map<String, Object> actual = (Map<String, Object>) handler.handle(new InvocationRequest(input, null));

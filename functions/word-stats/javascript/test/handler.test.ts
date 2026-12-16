@@ -15,16 +15,18 @@ function createContext(): HandlerContext {
     };
 }
 
-test("handleWordStats satisfies the shared contract", async () => {
-    const fixture = JSON.parse(await readFile("../../test-data/word-stats/runtime-contract.json", "utf8"));
-    for (const contractCase of fixture.cases) {
-        assert.deepEqual(
-            await handleWordStats(createContext(), { input: contractCase.input }),
-            contractCase.expected,
-            contractCase.name,
-        );
-    }
-});
+for (const filename of ["correctness.json", "runtime-contract.json"]) {
+    test(`handleWordStats satisfies ${filename}`, async () => {
+        const fixture = JSON.parse(await readFile(`../tests/${filename}`, "utf8"));
+        for (const contractCase of fixture.cases) {
+            assert.deepEqual(
+                await handleWordStats(createContext(), { input: contractCase.input }),
+                contractCase.expected,
+                contractCase.name,
+            );
+        }
+    });
+}
 
 test("handleWordStats returns an error when text is missing", async () => {
     const output = await handleWordStats(createContext(), {

@@ -1,28 +1,37 @@
 plugins {
-    id 'org.springframework.boot' version "${springBootVersion}"
-    id 'io.spring.dependency-management' version "${springDependencyManagementVersion}"
-    id 'org.graalvm.buildtools.native' version "${graalvmBuildToolsVersion}"
     id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.graalvm.buildtools.native' version '1.1.20' apply false
 }
 
-apply from: rootProject.file('gradle/spring-aot-native-only.gradle')
+repositories { mavenCentral() }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 dependencies {
-    implementation project(':sdks:java')
+    def sdk = implementation('io.github.nanofaas:sdk-java:0.24.0')
+    if (sdk.version != gradle.sdkVersion) {
+        throw new GradleException("SDK dependency ${sdk.version} differs from deploy.yaml ${gradle.sdkVersion}")
+    }
     implementation 'com.github.lalyos:jfiglet:0.0.9'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
 }
 
-bootJar {
-    archiveFileName = 'figlet.jar'
-}
+bootJar { archiveFileName = 'figlet.jar' }
 
-bootBuildImage {
-    doFirst {
-        throw new GradleException('Native buildpacks are disabled; run scripts/native-java-image.sh figlet instead')
+// Applying the native plugin only for native builds keeps AOT output out of JVM jars.
+def nativeBuild = gradle.startParameter.taskNames.any { it.contains('nativeCompile') || it.contains('nativeTest') }
+if (nativeBuild || findProperty('nanofaasRecipeBuildMode') == 'native') {
+    apply plugin: 'org.graalvm.buildtools.native'
+    graalvmNative.binaries.main {
+        buildArgs.add("-O${findProperty('nativeOptimization') ?: '2'}")
+        if (findProperty('nativeGc')) buildArgs.add("--gc=${nativeGc}")
+        if (findProperty('nativeMonitoring')) buildArgs.add("--enable-monitoring=${nativeMonitoring}")
+        if (findProperty('nativeMaxHeap')) buildArgs.add("-R:MaxHeapSize=${nativeMaxHeap}")
     }
 }

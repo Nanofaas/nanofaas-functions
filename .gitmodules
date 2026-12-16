@@ -1,0 +1,3 @@
+[submodule "sdk"]
+    path = .nanofaas/sdk
+    url = https://github.com/Nanofaas/nanofaas-sdks

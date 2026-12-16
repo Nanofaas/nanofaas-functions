@@ -6,7 +6,7 @@ import (
 	"log"
 	"log/slog"
 
-	"github.com/miciav/nanofaas/function-sdk-go/nanofaas"
+	"github.com/Nanofaas/nanofaas-sdks/sdks/go/nanofaas"
 )
 
 var romanTable = []struct {

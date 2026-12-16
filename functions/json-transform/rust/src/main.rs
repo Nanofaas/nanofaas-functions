@@ -128,10 +128,7 @@ mod tests {
 
     /// The correctness corpus shared with every other language's json-transform.
     fn shared_cases() -> Vec<Case> {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../test-data/json-transform/correctness.json"
-        );
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/correctness.json");
         let fixture: Fixture =
             serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         fixture.cases

@@ -1,9 +1,9 @@
-module github.com/miciav/nanofaas/functions/go/qr-code
+module github.com/Nanofaas/nanofaas-functions/functions/qr-code/go
 
 go 1.26.0
 
 require (
-	github.com/miciav/nanofaas/function-sdk-go v0.0.0
+	github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 )
 
@@ -19,5 +19,3 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
-
-replace github.com/miciav/nanofaas/function-sdk-go => ../../../sdks/go

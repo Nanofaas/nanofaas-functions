@@ -1,0 +1,46 @@
+import json
+from pathlib import Path
+import shutil
+
+import pytest
+
+from scripts import prepare
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT / "functions/word-stats/python"
+PIN = json.loads((PROJECT / "deploy.yaml").read_text())["sdkSource"]
+
+
+@pytest.mark.parametrize("key, value", [("git", "https://example.org/fork"), ("rev", "0" * 40), ("version", "1.2.3")])
+def test_pin(key, value):
+    with pytest.raises(ValueError, match=key):
+        prepare.verify_checkout(ROOT / ".nanofaas/sdk", {**PIN, key: value})
+
+
+@pytest.mark.parametrize("file", ["uv.lock", "pyproject.toml", "Cargo.lock", "Cargo.toml"])
+def test_lock_mismatch(tmp_path, file):
+    sdk = "rust" if file.startswith("Cargo") else "python"
+    for src in (PROJECT.parent / sdk).glob("*"):
+        if src.suffix in (".toml", ".lock"):
+            shutil.copyfile(src, tmp_path / src.name)
+    target = tmp_path / file
+    target.write_text(target.read_text().replace(PIN["rev"], "0" * 40))
+    with pytest.raises(ValueError, match="pin"):
+        prepare.verify_lock(tmp_path, sdk, PIN)
+
+
+def test_docker_sdk():
+    docker = (PROJECT / "Dockerfile").read_text()
+    prepare.verify_docker(docker, "python")
+    for different in (docker.replace(".nanofaas/sdk/", "other/"), docker + "\nRUN git clone https://example.org/other"):
+        with pytest.raises(ValueError, match="Dockerfile"):
+            prepare.verify_docker(different, "python")
+
+
+def test_isolation():
+    assert len(prepare.reference_pairs()) == 21
+    for family, sdk in prepare.reference_pairs():
+        project = ROOT / "functions" / family / sdk
+        prepare.verify_docker((project / "Dockerfile").read_text(), sdk)
+        assert not (project / "settings.gradle.docker").exists()

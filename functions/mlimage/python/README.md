@@ -1,6 +1,6 @@
-# image-classification NanoFaaS function
+# mlimage NanoFaaS function
 
-This directory contains the source code for the `image-classification` function
+This directory contains the source code for the `mlimage` function
 for NanoFaaS. It implements a simple Python function for image classification
 using Torchvision.
 
@@ -11,10 +11,12 @@ The main function logic can be found in [handler.py](./handler.py).
 
 ## Build and deploy function
 
-Run `nanofaas-cli` with:
+The catalog build prepares the locked Python SDK under
+`.nanofaas/sdk/sdks/python`. After preparation, run the following command
+from this directory.
 
 ```console
-$ nanofaas-cli deploy --runtime podman --file function.yaml
+$ nanofaas-cli deploy --runtime podman --file deploy.yaml
 ```
 
 You must have a NanoFaaS platform reachable and manually move the container
@@ -36,7 +38,9 @@ a public registry.
 Run `uv` with:
 
 ```console
-$ HANDLER_MODULE=handler uv run -m uvicorn nanofaas.runtime.app:app --host 0.0.0.0 --port 8080
+$ uv sync --locked
+$ uv run --locked pytest
+$ HANDLER_MODULE=handler uv run --locked -m uvicorn nanofaas.runtime.app:app --host 0.0.0.0 --port 8080
 ```
 
 Test with:

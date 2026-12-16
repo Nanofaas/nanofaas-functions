@@ -7,10 +7,16 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/miciav/nanofaas/function-sdk-go/nanofaas"
+	"github.com/Nanofaas/nanofaas-sdks/sdks/go/nanofaas"
 )
 
 func TestSharedContract(t *testing.T) {
+	for _, fixture := range []string{"correctness.json", "runtime-contract.json"} {
+		t.Run(fixture, func(t *testing.T) { checkWordStats(t, fixture) })
+	}
+}
+
+func checkWordStats(t *testing.T, filename string) {
 	var fixture struct {
 		Cases []struct {
 			Name     string `json:"name"`
@@ -18,7 +24,7 @@ func TestSharedContract(t *testing.T) {
 			Expected any    `json:"expected"`
 		} `json:"cases"`
 	}
-	data, err := os.ReadFile("../../test-data/word-stats/runtime-contract.json")
+	data, err := os.ReadFile("../tests/" + filename)
 	if err != nil {
 		t.Fatal(err)
 	}

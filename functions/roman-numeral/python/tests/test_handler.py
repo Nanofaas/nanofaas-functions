@@ -69,7 +69,7 @@ def test_handle_non_integer():
 
 
 SHARED_CASES = json.loads(
-    (Path(__file__).parents[3] / "test-data" / "roman-numeral" / "correctness.json").read_text()
+    (Path(__file__).parents[2] / "tests" / "correctness.json").read_text()
 )["cases"]
 
 

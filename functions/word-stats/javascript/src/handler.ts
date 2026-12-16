@@ -11,7 +11,7 @@ function compareScalars(a: string, b: string): number {
     return left.length - right.length;
 }
 
-// The shared word-stats-runtime-v1 contract; see docs/word-stats-contract.md.
+// The shared word-stats-runtime-v1 contract; see ../tests/runtime-contract.json.
 export const handleWordStats: Handler = async (_ctx, req) => {
     const input = typeof req.input === "object" && req.input !== null && !Array.isArray(req.input)
         ? req.input as Record<string, unknown> : {};

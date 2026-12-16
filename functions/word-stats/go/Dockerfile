@@ -1,10 +1,9 @@
 FROM docker.io/library/golang:1.27-alpine AS build
 WORKDIR /src
-COPY sdks/go /src/sdks/go
-COPY functions/go/word-stats /src/functions/go/word-stats
-WORKDIR /src/functions/go/word-stats
+COPY go.mod go.sum main.go ./
+COPY vendor/ vendor/
 # A static, stripped binary: it runs on scratch and carries no symbol or debug tables.
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/word-stats .
+RUN CGO_ENABLED=0 go build -mod=vendor -trimpath -ldflags "-s -w" -o /out/word-stats .
 
 FROM scratch
 # scratch has no CA bundle: HTTPS calls, callbacks or the handler's own, need one.

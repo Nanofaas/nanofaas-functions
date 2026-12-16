@@ -1,5 +1,3 @@
-# JVM-only local development Dockerfile.
-# Production native images are built via GitHub Actions using Cloud Native Buildpacks.
 FROM eclipse-temurin:25-jdk AS jre-builder
 WORKDIR /tmp/build
 COPY build/libs/json-transform.jar app.jar

@@ -115,7 +115,7 @@ mod tests {
     fn shared_cases() -> Vec<Case> {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../test-data/word-stats/runtime-contract.json"
+            "/../tests/runtime-contract.json"
         );
         let fixture: Fixture =
             serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();

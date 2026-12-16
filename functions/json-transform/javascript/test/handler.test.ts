@@ -16,7 +16,7 @@ function createContext(): HandlerContext {
 }
 
 test("handleJsonTransform satisfies the shared contract", async () => {
-    const fixture = JSON.parse(await readFile("../../test-data/json-transform/correctness.json", "utf8"));
+    const fixture = JSON.parse(await readFile("../tests/correctness.json", "utf8"));
     for (const contractCase of fixture.cases) {
         const actual = await handleJsonTransform(createContext(), { input: contractCase.input });
         if (contractCase.expectedStatusCode) {
@@ -33,7 +33,7 @@ test("handleJsonTransform aggregates the shared sample", async () => {
     // The scenario sample is generated from this corpus' first case, so read the
     // corpus directly rather than the derived copy the ops tooling carries.
     const corpus = JSON.parse(await readFile(
-        "../../test-data/json-transform/performance-small.json",
+        "../payloads/performance-small.json",
         "utf8",
     ));
     const input = corpus.cases[0].input;

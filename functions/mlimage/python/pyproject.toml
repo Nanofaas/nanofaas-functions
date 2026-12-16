@@ -7,13 +7,13 @@ dependencies = [
     "waitress",
     "torch==2.14.1",
     "torchvision==0.29.1",
-    "nanofaas-sdk",
+    "nanofaas-sdk==0.24.0",
     # handler.py downloads the ImageNet class labels with it.
     "requests",
 ]
 
 [tool.uv.sources]
-nanofaas-sdk = { path = "../../../sdks/python" }
+nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "92014ed759f3953f5cc5a42eedcecd5fb6328338", subdirectory = "sdks/python" }
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 
@@ -26,6 +26,7 @@ explicit = true
 [dependency-groups]
 dev = [
     "ruff>=0.16.0",
+    "pytest>=8.0",
 ]
 
 [tool.ruff]
@@ -40,3 +41,7 @@ ignore = [
     "D213",
     "COM812",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

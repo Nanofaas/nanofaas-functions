@@ -1,28 +1,18 @@
 # Cross-SDK function contracts
 
-The JSON fixtures under `functions/test-data/<family>/correctness.json` define
-shared inputs and outputs for the three reference function families. Every
-implementation consumes the same family-owned files from its native test suite.
-These fixtures test semantic correctness; the adjacent `performance-*.json`
-files provide static benchmark inputs and deliberately omit expected outputs.
+Run `./functions/contract-tests/run.sh` after initializing the SDK submodule.
+Pass one or more pairs to narrow the selection, for example
+`./functions/contract-tests/run.sh word-stats/python qr-code/bash`.
+The gate runs the selected consumer tests and builds each image. It starts
+temporary containers on loopback and checks the actual HTTP statuses and
+response bodies. Bash also runs its raw handler through jq inside the image.
+QR checks cover PNG structure and dimensions.
 
-| SDK | word-stats | json-transform | roman-numeral |
-| --- | --- | --- | --- |
-| Java | yes | yes | yes |
-| Java Lite | yes | yes | yes |
-| Go | yes | yes | yes |
-| Python | yes | yes | yes |
-| JavaScript | yes | yes | yes |
-| exec/bash | yes | yes | yes |
-| Rust | yes | yes | yes |
+The 21 reference implementations span word-stats, json-transform and
+roman-numeral in Java, Java Lite, Go, Python, JavaScript, Bash and Rust.
+QR adds six implementations. Each family supplies tests/correctness.json.
+Performance inputs are kept in payloads/. Extended word-stats scenarios
+remain separate from the shared correctness suite (NanoFaaS #390).
 
-Run the complete SDK and 21-function parity gate from the repository root:
-
-```bash
-./functions/contract-tests/run.sh
-```
-
-The gate runs the native contract suites for Java, Java Lite, Go, Python,
-JavaScript, exec/bash, and Rust (`cargo test`, which also runs the Rust SDK's
-saturation corpus and needs `python3`). Benchmark matrix validation is separate because it
-measures payload selection and load behavior rather than contract outputs.
+Use the root Gradle check for inventory and pin tests. SDK runtime conformance
+is tested separately in the SDK repository.

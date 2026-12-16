@@ -19,7 +19,7 @@ class RomanNumeralHandlerTest {
     @SuppressWarnings("unchecked")
     void satisfiesSharedContract() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        JsonNode cases = mapper.readTree(Path.of("../..", "test-data", "roman-numeral", "correctness.json").toFile()).get("cases");
+        JsonNode cases = mapper.readTree(Path.of("..", "tests", "correctness.json").toFile()).get("cases");
         for (JsonNode contractCase : cases) {
             String name = contractCase.get("name").asText();
             Object input = mapper.convertValue(contractCase.get("input"), Object.class);
