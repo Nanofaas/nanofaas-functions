@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
           repository: Nanofaas/nanofaas-gradle-plugin
-          ref: 93c6382cebdf9209772d7ecb84923327891098e8
+          ref: 3d288f2d534bdc92af20c66af4cff861da6b1ea4
           path: .nanofaas/plugin
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:

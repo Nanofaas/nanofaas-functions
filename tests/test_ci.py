@@ -67,3 +67,15 @@ def test_selected_commands_do_not_fall_back_to_full_suites():
         (Path("."), ["python3", "scripts/test-recipes.py", "warm-echo"]),
     ]
     assert list(ci.checks(["README.md"])) == []
+
+
+def test_release_and_plugin():
+    import yaml
+    workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "tags: ['v*']" in workflow
+    assert "contents: write" not in workflow and "docker push" not in workflow
+    steps = yaml.safe_load(workflow)["jobs"]["check"]["steps"]
+    plugin, = [step["with"]["ref"] for step in steps
+               if step.get("with", {}).get("repository") == "Nanofaas/nanofaas-gradle-plugin"]
+    assert plugin == "3d288f2d534bdc92af20c66af4cff861da6b1ea4"
+    assert "scripts.ci" in workflow and "./gradlew check" in workflow
