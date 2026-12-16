@@ -58,6 +58,19 @@ def test_external_hook_keeps_checkout_clean(tmp_path):
     assert not list(checkout.rglob("*.pyc"))
 
 
+def test_npm_archive_integrity(tmp_path):
+    project = tmp_path / "consumer"
+    project.mkdir()
+    for name in ("Dockerfile", "package-lock.json"):
+        shutil.copyfile(PROJECT.parent / "javascript" / name, project / name)
+    archive = tmp_path / "bad.tgz"
+    archive.write_bytes(b"unexpected archive")
+    with pytest.raises(ValueError, match=r"integrity.*\.node-version"):
+        prepare.stage_inputs(project, "javascript", ROOT / ".nanofaas/sdk",
+                             PIN, {"javascript": archive}, tmp_path)
+    assert not (project / "sdk.tgz").exists()
+
+
 def test_docker_sdk():
     docker = (PROJECT / "Dockerfile").read_text()
     prepare.verify_docker(docker, "python")

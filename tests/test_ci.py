@@ -71,6 +71,18 @@ def test_selected_commands_do_not_fall_back_to_full_suites():
     assert list(ci.checks(["README.md"])) == []
 
 
+def test_node_packaging_version():
+    import re
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    setup, = [step["with"] for step in workflow["jobs"]["check"]["steps"]
+              if step.get("uses", "").startswith("actions/setup-node@")]
+    assert "node-version" not in setup
+    assert setup["node-version-file"] == ".node-version"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", (ROOT / ".node-version").read_text().strip())
+
+
 def test_release_and_plugin():
     import re
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
