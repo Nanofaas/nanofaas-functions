@@ -99,6 +99,11 @@ def check_image(family, sdk):
         cases = json.loads((project.parent / "tests/correctness.json").read_text())["cases"]
         if not cases:
             raise ValueError("empty correctness corpus")
+        if family == "word-stats":
+            runtime = json.loads((project.parent / "tests/runtime-contract.json").read_text())
+            if runtime["contract"] != "word-stats-runtime-v1" or not runtime["cases"]:
+                raise ValueError("missing word-stats runtime contract")
+            cases.extend(case for case in runtime["cases"] if case not in cases)
         with ExitStack() as cleanup:
             step = "build"
             result = subprocess.run(["docker", "build", "-t", image, project],

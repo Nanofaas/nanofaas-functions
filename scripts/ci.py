@@ -78,6 +78,9 @@ def checks(changes):
                 "go": ["go", "test", "-mod=readonly", "./..."],
                 "bash": ["bash", "test_handler.sh"],
             }[sdk]
+        if pair == "warm-echo/java":
+            yield project, ["./gradlew", "--max-workers=2", "-PnanofaasRecipeBuildMode=native",
+                            "processAot", "processTestAot"]
     if recipes:
         yield Path("."), ["python3", "scripts/test-recipes.py", *sorted(recipes)]
     if full:

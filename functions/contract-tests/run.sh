@@ -23,7 +23,12 @@ for project in "${projects[@]}"; do
     (
         cd "functions/$project"
         case "$sdk" in
-            java|java-lite) ./gradlew --max-workers=2 test build ;;
+            java|java-lite)
+                ./gradlew --max-workers=2 test build
+                if [[ "$project" == word-stats/java ]]; then
+                    ./gradlew --max-workers=2 -PnanofaasRecipeBuildMode=native processAot processTestAot
+                fi
+                ;;
             python) uv sync --locked && uv run --locked python -m pytest -q ;;
             go) go test -mod=readonly ./... ;;
             rust) cargo test --locked ;;
