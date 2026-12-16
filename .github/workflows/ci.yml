@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      NANOFAAS_PLUGIN_DIR: ${{ github.workspace }}/.nanofaas/plugin
       CARGO_TARGET_DIR: ${{ github.workspace }}/build/cargo-target
       GOWORK: 'off'
     steps:
@@ -23,12 +22,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           submodules: recursive
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          repository: Nanofaas/nanofaas-gradle-plugin
-          ref: 3d288f2d534bdc92af20c66af4cff861da6b1ea4
-          path: .nanofaas/plugin
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin

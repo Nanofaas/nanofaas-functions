@@ -72,12 +72,12 @@ def test_selected_commands_do_not_fall_back_to_full_suites():
 
 
 def test_release_and_plugin():
-    import yaml
+    import re
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "tags: ['v*']" in workflow
     assert "contents: write" not in workflow and "docker push" not in workflow
-    steps = yaml.safe_load(workflow)["jobs"]["check"]["steps"]
-    plugin, = [step["with"]["ref"] for step in steps
-               if step.get("with", {}).get("repository") == "Nanofaas/nanofaas-gradle-plugin"]
-    assert plugin == "3d288f2d534bdc92af20c66af4cff861da6b1ea4"
+    for override in ("nanofaas-gradle-plugin", "NANOFAAS_PLUGIN_DIR", "nanofaasPluginDir"):
+        assert override not in workflow
+    properties = (ROOT / "gradle.properties").read_text()
+    assert re.search(r"^nanofaasPluginVersion=\d+\.\d+\.\d+$", properties, re.MULTILINE)
     assert "scripts.ci" in workflow and "./gradlew check" in workflow
