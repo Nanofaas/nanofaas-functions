@@ -34,10 +34,12 @@ pin, native dependency, lockfile and SDK gitlink consistent.
 
 ## Assemble recipes
 
-For the pre-release, set `NANOFAAS_PLUGIN_DIR` to an absolute path to the
-v3 Gradle plugin checkout at the revision in [CI](.github/workflows/ci.yml).
-Alternatively use `-PnanofaasPluginDir=/absolute/path`. There is no implicit
-sibling checkout. The root check works without this plugin.
+The `nanofaasPluginVersion` property selects a released Gradle plugin by
+version. For a development snapshot, set `NANOFAAS_PLUGIN_DIR` to an
+absolute path to the v3 plugin checkout at the revision in
+[CI](.github/workflows/ci.yml). An explicit `-PnanofaasPluginDir=/absolute/path`
+takes precedence. The snapshot keeps the root check available without the
+plugin. A missing release fails resolution.
 
 ```sh
 ./gradlew listRecipeFunctions
