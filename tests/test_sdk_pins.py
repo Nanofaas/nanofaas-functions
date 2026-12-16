@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -39,6 +41,21 @@ def test_catalog_sdk_pins():
         sdk = deploy["catalog"]["runtime"]
         if sdk in ("python", "rust") and "buildFrom" not in deploy:
             prepare.verify_lock(manifest.parent, sdk, PIN)
+
+
+def test_external_hook_keeps_checkout_clean(tmp_path):
+    checkout = tmp_path / "catalog"
+    hook = Path("gradle/prepare-recipe-inputs.py")
+    files = [hook, Path("scripts/__init__.py"), Path("scripts/prepare.py")]
+    for relative in files:
+        (checkout / relative).parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(ROOT / relative, checkout / relative)
+
+    context = checkout / "build/recipe-inputs/python"
+    subprocess.run([sys.executable, "-I", checkout / hook, PROJECT, context, "python",
+                    ROOT / ".nanofaas/sdk", json.dumps(PIN)], cwd=checkout, check=True)
+    assert (context / ".nanofaas/sdk/sdks/python/pyproject.toml").is_file()
+    assert not list(checkout.rglob("*.pyc"))
 
 
 def test_docker_sdk():
