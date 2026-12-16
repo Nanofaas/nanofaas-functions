@@ -1,0 +1,24 @@
+{
+  "name": "mlimage",
+  "image": "nanofaas/mlimage:latest",
+  "timeoutMs": 5000,
+  "executionMode": "DEPLOYMENT",
+  "x-cli": {
+    "build": {
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "push": false
+    }
+  },
+  "catalog": {
+    "family": "mlimage",
+    "runtime": "python",
+    "description": "mlimage python",
+    "defaultImage": "nanofaas/mlimage:latest"
+  },
+  "sdkSource": {
+    "git": "https://github.com/Nanofaas/nanofaas-sdks",
+    "rev": "92014ed759f3953f5cc5a42eedcecd5fb6328338",
+    "version": "0.24.0"
+  }
+}

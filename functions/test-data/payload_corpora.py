@@ -29,8 +29,7 @@ def generate_all():
             corpus = _generate_corpus(family, profile)
             validate_corpus(corpus, family, profile)
             path = (
-                Path("functions/test-data")
-                / family
+                Path("functions") / family / "payloads"
                 / f"performance-{profile}.json"
             )
             generated[path] = json.dumps(corpus, indent=2, ensure_ascii=False) + "\n"

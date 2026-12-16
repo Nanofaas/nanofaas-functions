@@ -1,0 +1,15 @@
+.gitnexus/
+.superpowers/
+.gradle/
+.nanofaas/
+build/
+target/
+.venv/
+.pytest_cache/
+__pycache__/
+node_modules/
+dist/
+vendor/
+sdk.tgz
+*.egg-info/
+.DS_Store

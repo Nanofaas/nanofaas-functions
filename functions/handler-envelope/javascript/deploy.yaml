@@ -1,0 +1,26 @@
+{
+  "name": "handler-envelope-javascript",
+  "image": "nanofaas/handler-envelope-javascript:latest",
+  "timeoutMs": 5000,
+  "concurrency": 2,
+  "executionMode": "DEPLOYMENT",
+  "x-cli": {
+    "build": {
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "platform": "linux/amd64",
+      "push": true
+    }
+  },
+  "catalog": {
+    "family": "handler-envelope",
+    "runtime": "javascript",
+    "description": "JavaScript probe for invocation body and headers.",
+    "defaultImage": "127.0.0.1:5000/nanofaas/javascript-handler-envelope:e2e"
+  },
+  "sdkSource": {
+    "git": "https://github.com/Nanofaas/nanofaas-sdks",
+    "rev": "92014ed759f3953f5cc5a42eedcecd5fb6328338",
+    "version": "0.24.0"
+  }
+}

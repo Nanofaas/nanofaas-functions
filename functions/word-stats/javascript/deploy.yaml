@@ -1,0 +1,27 @@
+{
+  "name": "word-stats-javascript",
+  "image": "nanofaas/word-stats-javascript:latest",
+  "timeoutMs": 10000,
+  "concurrency": 2,
+  "executionMode": "DEPLOYMENT",
+  "x-cli": {
+    "build": {
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "platform": "linux/amd64",
+      "push": true
+    }
+  },
+  "catalog": {
+    "family": "word-stats",
+    "runtime": "javascript",
+    "description": "Node.js JavaScript word statistics demo.",
+    "defaultImage": "127.0.0.1:5000/nanofaas/javascript-word-stats:e2e",
+    "defaultPayload": "word-stats-sample.json"
+  },
+  "sdkSource": {
+    "git": "https://github.com/Nanofaas/nanofaas-sdks",
+    "rev": "92014ed759f3953f5cc5a42eedcecd5fb6328338",
+    "version": "0.24.0"
+  }
+}

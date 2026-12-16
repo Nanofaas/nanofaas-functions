@@ -134,7 +134,7 @@ def test_generation_is_byte_deterministic_and_valid():
         corpus = json.loads(serialized)
         assert serialized.endswith("\n")
         assert path.as_posix().endswith(
-            f"{corpus['family']}/performance-{corpus['profile']}.json"
+            f"{corpus['family']}/payloads/performance-{corpus['profile']}.json"
         )
         validate_corpus(corpus, corpus["family"], corpus["profile"])
 
@@ -147,7 +147,7 @@ def test_each_json_profile_covers_all_operations():
             path
             for path in generated
             if path.as_posix().endswith(
-                f"json-transform/performance-{profile}.json"
+                f"json-transform/payloads/performance-{profile}.json"
             )
         )
         corpus = json.loads(generated[path])
@@ -168,7 +168,7 @@ def test_roman_profiles_are_unique_and_in_range():
             path
             for path in generated
             if path.as_posix().endswith(
-                f"roman-numeral/performance-{profile}.json"
+                f"roman-numeral/payloads/performance-{profile}.json"
             )
         )
         corpus = json.loads(generated[path])
@@ -200,13 +200,13 @@ def test_cli_regenerates_missing_directories_and_checks_without_writing(tmp_path
     generated = subprocess.run(command, capture_output=True, text=True)
     assert generated.returncode == 0, generated.stderr
     expected_paths = {
-        Path(family) / f"performance-{profile}.json"
+        Path(family) / "payloads" / f"performance-{profile}.json"
         for family in ("word-stats", "json-transform", "roman-numeral")
         for profile in ("small", "medium", "large")
     }
-    assert {path.relative_to(output_dir) for path in output_dir.rglob("*.json")} == expected_paths
+    assert {path.relative_to(output_dir.parent) for path in output_dir.parent.rglob("*.json")} == expected_paths
     for path in expected_paths:
-        assert (output_dir / path).read_bytes() == (source_dir / path).read_bytes()
+        assert (output_dir.parent / path).read_bytes() == (source_dir.parent / path).read_bytes()
 
     checked = subprocess.run(command + ["--check"], capture_output=True, text=True)
     assert checked.returncode == 0, checked.stderr

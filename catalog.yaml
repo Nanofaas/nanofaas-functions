@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "sdkRange": "[0.24.0,0.25.0)",
+  "entries": {
+    "binary-envelope": {
+      "path": "functions/binary-envelope"
+    },
+    "figlet": {
+      "path": "functions/figlet"
+    },
+    "handler-envelope": {
+      "path": "functions/handler-envelope"
+    },
+    "json-transform": {
+      "path": "functions/json-transform"
+    },
+    "mlimage": {
+      "path": "functions/mlimage"
+    },
+    "one-shot-arithmetic": {
+      "path": "functions/one-shot-arithmetic"
+    },
+    "one-shot-matrix": {
+      "path": "functions/one-shot-matrix"
+    },
+    "one-shot-memory": {
+      "path": "functions/one-shot-memory"
+    },
+    "one-shot-mixed": {
+      "path": "functions/one-shot-mixed"
+    },
+    "one-shot-sort": {
+      "path": "functions/one-shot-sort"
+    },
+    "one-shot-workload": {
+      "path": "functions/one-shot-workload"
+    },
+    "qr-code": {
+      "path": "functions/qr-code"
+    },
+    "roman-numeral": {
+      "path": "functions/roman-numeral"
+    },
+    "warm-echo": {
+      "path": "services/java/warm-echo",
+      "kind": "service"
+    },
+    "word-stats": {
+      "path": "functions/word-stats"
+    }
+  }
+}

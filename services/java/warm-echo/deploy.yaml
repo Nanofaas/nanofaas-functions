@@ -1,0 +1,24 @@
+{
+  "name": "warm-echo",
+  "image": "localhost:5000/nanofaas/java-warm-echo:e2e",
+  "executionMode": "DEPLOYMENT",
+  "catalog": {
+    "family": "warm-echo",
+    "runtime": "java",
+    "description": "Long-running Java echo service compatible with NanoFaaS.",
+    "defaultImage": "localhost:5000/nanofaas/java-warm-echo:e2e",
+    "defaultPayload": "echo-sample.json"
+  },
+  "x-cli": {
+    "build": {
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "push": false
+    }
+  },
+  "sdkSource": {
+    "git": "https://github.com/Nanofaas/nanofaas-sdks",
+    "rev": "92014ed759f3953f5cc5a42eedcecd5fb6328338",
+    "version": "0.24.0"
+  }
+}

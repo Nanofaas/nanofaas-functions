@@ -1,0 +1,26 @@
+{
+  "name": "figlet",
+  "image": "nanofaas/java-figlet:latest",
+  "timeoutMs": 10000,
+  "concurrency": 2,
+  "executionMode": "DEPLOYMENT",
+  "x-cli": {
+    "build": {
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "platform": "linux/amd64",
+      "push": true
+    }
+  },
+  "catalog": {
+    "family": "figlet",
+    "runtime": "java",
+    "description": "figlet java",
+    "defaultImage": "nanofaas/java-figlet:latest"
+  },
+  "sdkSource": {
+    "git": "https://github.com/Nanofaas/nanofaas-sdks",
+    "rev": "92014ed759f3953f5cc5a42eedcecd5fb6328338",
+    "version": "0.24.0"
+  }
+}
