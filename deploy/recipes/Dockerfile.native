@@ -1,0 +1,9 @@
+# The plugin stages the native executable and its shared libraries.
+ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian13:nonroot
+FROM ${RUNTIME_IMAGE}
+ARG RUNTIME_IMAGE
+ENV NANOFAAS_RUNTIME_BASE_IMAGE=${RUNTIME_IMAGE}
+WORKDIR /app
+COPY . /app/
+EXPOSE 8080
+ENTRYPOINT ["/app/application"]

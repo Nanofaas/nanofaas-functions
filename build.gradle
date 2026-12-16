@@ -1,0 +1,16 @@
+plugins { id 'base' }
+
+version = new groovy.json.JsonSlurper().parse(file('catalog.yaml')).version
+
+tasks.register('test', Exec) {
+    group = 'verification'
+    commandLine 'uv', 'run', '--no-project', '--with', 'pytest', '--with', 'pyyaml', 'pytest', '-q'
+}
+tasks.named('check') { dependsOn 'test' }
+
+if (providers.gradleProperty('recipe').isPresent()) {
+    if (!tasks.names.contains('assembleRecipe')) {
+        throw new GradleException('Set -PnanofaasPluginDir or NANOFAAS_PLUGIN_DIR to the v3 plugin checkout')
+    }
+    apply from: 'gradle/recipe-inputs.gradle'
+}

@@ -1,0 +1,8 @@
+schemaVersion: 3
+name: warm-echo
+registry: {repository: localhost:5000/nanofaas/warm-echo, tag: local}
+services:
+  - name: warm-echo
+    sdk: java
+    build: {mode: jvm}
+    container: {image: warm-echo}

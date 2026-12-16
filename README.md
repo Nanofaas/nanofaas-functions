@@ -1,0 +1,84 @@
+# NanoFaaS function catalog
+
+Build functions and the warm-echo service independently of either control plane.
+See [MIGRATION.md](MIGRATION.md) for all 42 initial implementations, original
+paths, source revisions and retained differences.
+
+## Start here
+
+Use Git, JDK 25, Python 3.12+ and uv. Docker and jq are required for container
+contracts. Install the selected implementation's native tools (Node 24 and npm,
+Go as specified by the SDK, or stable Rust and Cargo) before preparing its build.
+
+```sh
+git submodule update --init .nanofaas/sdk
+./gradlew check
+(cd functions/word-stats/java-lite && ./gradlew test build)
+python3 scripts/prepare.py word-stats/python one-shot-workload/rust
+./functions/contract-tests/run.sh word-stats/python
+```
+
+The root check validates metadata, fixtures, SDK pins and CI selection.
+The contract runner prepares the selected projects, runs their tests and
+exercises the images. With no arguments it checks the 21 reference pairs and
+six QR implementations. It does not need a server checkout.
+
+Each family has a `function.yaml`, implementation directories with a
+`deploy.yaml`, and shared tests and payloads where applicable. Java Lite is
+the `java-lite` implementation. The five Rust one-shot handlers share the
+`one-shot-workload/rust` build. The service lives in `services/java/warm-echo`.
+Catalog and deployment metadata use JSON syntax within YAML files so the
+bootstrap scripts can read them with the standard library. The catalog has its
+own version and accepts SDK versions in `[0.24.0,0.25.0)`. Keep each deploy
+pin, native dependency, lockfile and SDK gitlink consistent.
+
+## Assemble recipes
+
+For the pre-release, set `NANOFAAS_PLUGIN_DIR` to an absolute path to the
+v3 Gradle plugin checkout at the revision in [CI](.github/workflows/ci.yml).
+Alternatively use `-PnanofaasPluginDir=/absolute/path`. There is no implicit
+sibling checkout. The root check works without this plugin.
+
+```sh
+./gradlew listRecipeFunctions
+./gradlew assembleRecipe -Precipe=recipes/words.yaml
+./gradlew assembleRecipe -Precipe=recipes/warm-echo.yaml
+./gradlew assembleRecipe -Precipe=recipes/one-shot.yaml
+```
+
+These recipes build local images for Java Lite and Python, just the service,
+or five handler variants respectively. Assembly does not push images. Local
+inputs are for development only. External projects must prepare their own
+build contexts and declare their SDK origin as well as the revision.
+
+```sh
+python3 scripts/test-recipes.py
+python3 scripts/test-sources.py
+uv run --no-project --with pyyaml python -m scripts.ci
+```
+
+The recipe tests verify selection, image contents and HTTP behavior. Source
+tests cover a standalone export, a generated project, a Git catalog and a
+same-name SDK fork. The last command runs all consumer and recipe checks
+unless `PR_BASE` is set to a pull request base commit. Changes to shared
+build inputs trigger the full suite.
+
+## Testing before the SDK release
+
+The SDK gitlink and plugin commit must be reachable before hosted CI can run.
+Until then, use a temporary mirror of the trusted SDK candidate. From the
+catalog root, set `SDK_ROOT` to the checkout containing that commit. In a
+disposable shell with no other Git config overrides, run these steps before
+the checks above. The two tags exist only in the temporary mirror.
+
+```sh
+rev=$(git rev-parse HEAD:.nanofaas/sdk)
+mirror=$(mktemp -d)
+git clone --no-local --no-tags "$SDK_ROOT" "$mirror"
+git -C "$mirror" tag v0.24.0 "$rev"
+git -C "$mirror" tag sdks/go/v0.24.0 "$rev"
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$mirror.insteadOf"
+export GIT_CONFIG_VALUE_0=https://github.com/Nanofaas/nanofaas-sdks
+export CARGO_NET_GIT_FETCH_WITH_CLI=true GOPRIVATE=github.com/Nanofaas/nanofaas-sdks
+git -c protocol.file.allow=always submodule update --init .nanofaas/sdk
+```

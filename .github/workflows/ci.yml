@@ -1,0 +1,55 @@
+name: Function catalog
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: functions-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NANOFAAS_PLUGIN_DIR: ${{ github.workspace }}/.nanofaas/plugin
+      CARGO_TARGET_DIR: ${{ github.workspace }}/build/cargo-target
+      GOWORK: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          submodules: recursive
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          repository: Nanofaas/nanofaas-gradle-plugin
+          ref: e21660c7f6c85ab8cc36ebfc5848e7bad616cbe2
+          path: .nanofaas/plugin
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: functions/*/javascript/package-lock.json
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: .nanofaas/sdk/sdks/go/go.mod
+          cache-dependency-path: functions/*/go/go.sum
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          python-version: '3.12'
+      - run: rustup default stable
+      - run: ./gradlew check
+      - name: Test selected consumers and recipes
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: uv run --no-project --with pyyaml python -m scripts.ci
+      - run: git diff --exit-code

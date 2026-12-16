@@ -1,0 +1,11 @@
+schemaVersion: 3
+name: words
+registry: {repository: localhost:5000/nanofaas/words, tag: local}
+functions:
+  - name: word-stats
+    sdk: java-lite
+    build: {mode: jvm}
+    container: {image: word-stats-java-lite}
+  - name: word-stats
+    sdk: python
+    container: {image: word-stats-python}

@@ -44,3 +44,21 @@ def test_isolation():
         project = ROOT / "functions" / family / sdk
         prepare.verify_docker((project / "Dockerfile").read_text(), sdk)
         assert not (project / "settings.gradle.docker").exists()
+
+
+def test_prepare_rejects_linked_output(tmp_path, monkeypatch):
+    monkeypatch.setattr(prepare, "ROOT", tmp_path)
+    project = tmp_path / "consumer"
+    dest = project / ".nanofaas/sdk"
+    dest.mkdir(parents=True)
+    for name in ("deploy.yaml", "uv.lock", "pyproject.toml", "Dockerfile"):
+        shutil.copyfile(PROJECT / name, project / name)
+    other = tmp_path / "outside"
+    (other / "python").mkdir(parents=True)
+    marker = other / "python/keep"
+    marker.write_text("unchanged")
+    (dest / "sdks").symlink_to(other, target_is_directory=True)
+
+    with pytest.raises(ValueError, match="overwrite"):
+        prepare.prepare(project, "python", ROOT / ".nanofaas/sdk", {}, tmp_path)
+    assert marker.read_text() == "unchanged"

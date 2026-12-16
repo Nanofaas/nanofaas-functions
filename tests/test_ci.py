@@ -1,0 +1,69 @@
+"""Check which native builds, image contracts and recipes a change selects."""
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts import ci
+
+
+ROOT = Path(__file__).resolve().parents[1]
+INVENTORY = json.loads((ROOT / "tests/legacy.json").read_text())
+
+
+@pytest.mark.parametrize("entry", INVENTORY.values(), ids=INVENTORY.keys())
+def test_implementation_change(entry):
+    pair = f"{entry['family']}/{entry['sdk']}"
+    selected, recipes, full = ci.select([entry["dest"] + "/deploy.yaml"])
+    assert not full
+    if pair.startswith("one-shot-"):
+        assert "one-shot-workload/rust" in selected and pair in selected
+        assert recipes == {"one-shot"}
+    else:
+        assert selected == {pair}
+        if pair == "warm-echo/java":
+            assert recipes == {"warm-echo"}
+        elif pair in {"word-stats/python", "word-stats/java-lite"}:
+            assert recipes == {"words"}
+        else:
+            assert not recipes
+
+
+def test_family_fixture_and_unrelated_implementation():
+    pairs, recipes, full = ci.select(["functions/word-stats/tests/correctness.json",
+                                      "functions/qr-code/go/main.go"])
+    assert pairs == {"word-stats/" + sdk for sdk in
+                     ("java", "java-lite", "python", "rust", "go", "javascript", "bash")} | {"qr-code/go"}
+    assert recipes == {"words"} and not full
+
+
+def test_recipe_only_and_docs_only():
+    assert ci.select(["recipes/warm-echo.yaml"]) == (set(), {"warm-echo"}, False)
+    assert ci.select(["README.md"]) == (set(), set(), False)
+
+
+@pytest.mark.parametrize("changes", [None, ["catalog.yaml"], [".nanofaas/sdk"],
+                                     ["scripts/prepare.py"], ["functions/contract-tests/images.py"]])
+def test_full_checks(changes):
+    pairs, recipes, full = ci.select(changes)
+    assert full and len(pairs) == 43
+    assert recipes == {"warm-echo", "words", "one-shot"}
+    commands = list(ci.checks(changes))
+    contracts, = [args for _, args in commands if args[0] == "./functions/contract-tests/run.sh"]
+    assert len(contracts[1:]) == 27
+    assert all(pair.split("/")[0] in {"word-stats", "json-transform", "roman-numeral", "qr-code"}
+               for pair in contracts[1:])
+    assert sum(args[0] == "cargo" for _, args in commands) == 1
+    assert sum("scripts/test-sources.py" in args for _, args in commands) == 1
+
+
+def test_selected_commands_do_not_fall_back_to_full_suites():
+    assert list(ci.checks(["functions/qr-code/go/main.go"])) == [
+        (Path("."), ["./functions/contract-tests/run.sh", "qr-code/go"]),
+    ]
+    assert list(ci.checks(["services/java/warm-echo/build.gradle"])) == [
+        (Path("."), ["python3", "scripts/prepare.py", "warm-echo/java"]),
+        (Path("services/java/warm-echo"), ["./gradlew", "--max-workers=2", "test", "build"]),
+        (Path("."), ["python3", "scripts/test-recipes.py", "warm-echo"]),
+    ]
+    assert list(ci.checks(["README.md"])) == []

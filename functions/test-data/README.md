@@ -1,8 +1,8 @@
 # Function test data
 
-Each function family owns one correctness corpus and three static performance
-corpora. Corpus entries contain raw function input; transport-specific envelopes
-are added by the caller.
+The three reference families store correctness cases in `tests/correctness.json`
+and performance inputs in `payloads/performance-*.json` under each family.
+QR has correctness cases only. Callers wrap raw input for each transport.
 
 | Family | small | medium | large | Profile meaning |
 | --- | ---: | ---: | ---: | --- |
@@ -21,6 +21,5 @@ python3 functions/test-data/payload_corpora.py
 python3 functions/test-data/payload_corpora.py --check
 ```
 
-The generator is deterministic and uses only the Python standard library; its
-tests, run in CI, also check that the committed corpora match it. See
-`docs/loadtest-payload-profile.md` for the schema and who reads the corpora.
+The generator is deterministic and uses only the Python standard library.
+CI checks that the committed corpora match the generated data.

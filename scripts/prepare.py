@@ -139,10 +139,11 @@ def prepare(project, sdk, sdk_root, archives, temp):
     if sdk in ("python", "bash"):
         path = "sdks/python" if sdk == "python" else "runtimes/watchdog"
         dest = project / ".nanofaas/sdk"
-        require(not dest.is_symlink() and not dest.parent.is_symlink() and not (dest / ".git").exists(),
-                f"Refusing to overwrite an SDK checkout in {dest}")
-        if (dest / path).exists():
-            shutil.rmtree(dest / path)
+        target = dest / path
+        require(target.resolve() == target and not (dest / ".git").exists() and not (target / ".git").exists(),
+                f"Refusing to overwrite a linked directory or SDK checkout in {dest}")
+        if target.exists():
+            shutil.rmtree(target)
         export_tree(sdk_root, dest, path)
     elif sdk == "rust":
         stage = project / ".nanofaas"
