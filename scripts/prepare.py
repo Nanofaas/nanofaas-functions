@@ -169,8 +169,10 @@ def stage_inputs(project, sdk, sdk_root, pin, archives, temp):
         archive = archives["javascript"]
         integrity = "sha512-" + base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()).decode()
         package = read(project / "package-lock.json")["packages"]["node_modules/nanofaas-function-sdk"]
-        require(package["integrity"] == integrity and package["resolved"] == "file:sdk.tgz"
-                and package["version"] == pin["version"], "npm SDK archive or lock mismatch")
+        require(package["resolved"] == "file:sdk.tgz" and package["version"] == pin["version"],
+                "npm SDK source or version mismatch")
+        require(package["integrity"] == integrity,
+                f"{project}: SDK archive integrity mismatch. Check the SDK pin and use Node from .node-version.")
         shutil.copyfile(archive, project / "sdk.tgz")
     elif sdk == "go":
         prepare_go(project, sdk_root, pin)

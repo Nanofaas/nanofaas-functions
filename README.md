@@ -7,7 +7,7 @@ paths, source revisions and retained differences.
 ## Start here
 
 Use Git, JDK 25, Python 3.12+ and uv. Docker and jq are required for container
-contracts. Install the selected implementation's native tools (Node 24 and npm,
+contracts. Install the selected implementation's native tools (Node from [.node-version](.node-version) and its bundled npm,
 Go as specified by the SDK, or stable Rust and Cargo) before preparing its build.
 
 ```sh
@@ -17,6 +17,12 @@ git submodule update --init .nanofaas/sdk
 python3 scripts/prepare.py word-stats/python one-shot-workload/rust
 ./functions/contract-tests/run.sh word-stats/python
 ```
+
+For JavaScript, select the Node version in `.node-version` before running
+`scripts/prepare.py` or Gradle. CI uses the same file. The lockfiles pin
+the SHA-512 of the compressed SDK archive. Different Node builds can
+compress identical package files differently. When updating Node, rebuild
+the SDK archive and verify all five JavaScript consumers together.
 
 The root check validates metadata, fixtures, SDK pins and CI selection.
 The contract runner prepares the selected projects, runs their tests and
