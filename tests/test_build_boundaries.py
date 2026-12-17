@@ -19,6 +19,18 @@ def test_java_images():
         assert "'BP_NATIVE_IMAGE': 'true'" not in (project / "build.gradle").read_text()
 
 
+def test_figlet_native_image_includes_bundled_fonts():
+    # The handler chooses its font at runtime, so Native Image cannot infer the resource names.
+    root = ROOT / "functions/figlet/java/src/main/resources/META-INF/native-image"
+    resources = {
+        entry["glob"]
+        for metadata in root.rglob("reachability-metadata.json")
+        for entry in json.loads(metadata.read_text()).get("resources", [])
+        if "glob" in entry and "condition" not in entry
+    }
+    assert {"standard.flf", "slant.flf"} <= resources
+
+
 @pytest.mark.parametrize("family", ["word-stats", "json-transform", "roman-numeral"])
 def test_java_lite(family):
     project = ROOT / "functions" / family / "java-lite"
