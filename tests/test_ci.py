@@ -64,6 +64,7 @@ def test_selected_commands_do_not_fall_back_to_full_suites():
     assert list(ci.checks(["services/java/warm-echo/build.gradle"])) == [
         (Path("."), ["python3", "scripts/prepare.py", "warm-echo/java"]),
         (Path("services/java/warm-echo"), ["./gradlew", "--max-workers=2", "test", "build"]),
+        (Path("."), ["python3", "scripts/test-warm-echo.py"]),
         (Path("services/java/warm-echo"), ["./gradlew", "--max-workers=2",
                                          "-PnanofaasRecipeBuildMode=native", "processAot", "processTestAot"]),
         (Path("."), ["python3", "scripts/test-recipes.py", "warm-echo"]),

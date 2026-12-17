@@ -91,6 +91,13 @@ def check_bash(container, case, payload):
         check_png(raw["output"], case["input"].get("size", 256))
 
 
+def check_lite_classpath(lib, version):
+    for name in ("sdk-java-lite", "handler-api", "invocation-api", "logging-runtime"):
+        jars = sorted(path.name for path in lib.glob(f"{name}-*.jar"))
+        if jars != [f"{name}-{version}.jar"]:
+            raise ValueError(f"expected only {name}-{version}.jar in {lib}, found {jars}")
+
+
 def check_image(family, sdk):
     project = FUNCTIONS / family / sdk
     image = f"nanofaas-contract:{uuid4().hex}"
@@ -104,6 +111,10 @@ def check_image(family, sdk):
             if runtime["contract"] != "word-stats-runtime-v1" or not runtime["cases"]:
                 raise ValueError("missing word-stats runtime contract")
             cases.extend(case for case in runtime["cases"] if case not in cases)
+        if sdk == "java-lite":
+            step = "packaged SDK"
+            version = json.loads((project / "deploy.yaml").read_text())["sdkSource"]["version"]
+            check_lite_classpath(project / f"build/install/{family}-lite/lib", version)
         with ExitStack() as cleanup:
             step = "build"
             result = subprocess.run(["docker", "build", "-t", image, project],
