@@ -61,3 +61,16 @@ def test_payloads():
     assert locations and all(len(paths) == 1 for paths in locations.values())
     for name in ("word-stats", "roman-numeral", "json-transform", "qr-code"):
         assert (ROOT / "functions" / name / "tests/correctness.json").is_file()
+
+
+def test_envelope_examples_have_unique_catalog_function_names():
+    for family in ("qr-code", "roman-numeral"):
+        names = set()
+        for path in (ROOT / "functions" / family).glob("*/deploy.yaml"):
+            manifest = read(path)
+            name = manifest["name"]
+            assert name not in names, (family, name)
+            names.add(name)
+            assert manifest["catalog"]["defaultPayload"] == f"{family}-sample.json"
+        for runtime in ("exec", "go", "java", "javascript", "python", "rust"):
+            assert f"{family}-{runtime}" in names
