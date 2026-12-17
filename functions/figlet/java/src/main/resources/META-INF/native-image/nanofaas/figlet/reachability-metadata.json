@@ -1,0 +1,6 @@
+{
+  "resources": [
+    { "glob": "standard.flf" },
+    { "glob": "slant.flf" }
+  ]
+}
