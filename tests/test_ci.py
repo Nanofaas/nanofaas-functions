@@ -1,6 +1,7 @@
 """Check which native builds, image contracts and recipes a change selects."""
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -42,7 +43,30 @@ def test_recipe_only_and_docs_only():
     assert ci.select(["README.md"]) == (set(), set(), False)
 
 
-@pytest.mark.parametrize("changes", [None, ["catalog.yaml"], [".nanofaas/sdk"],
+def test_changed_paths_handles_missing_history_and_both_owners_of_rename(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=CI", "-c", "user.email=ci@example.org",
+                        *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    old = "functions/qr-code/go/old name.go"
+    new = "functions/word-stats/go/new\nname.go"
+    for path in (old, new):
+        (tmp_path / path).parent.mkdir(parents=True)
+    (tmp_path / old).write_text("package main\n")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    git("mv", old, new)
+    git("commit", "-qm", "move")
+    paths = ci.changed_paths("HEAD^", tmp_path)
+    assert set(paths) == {old, new}
+    assert ci.select(paths) == ({"qr-code/go", "word-stats/go"}, set(), False)
+    for base in (None, "", "missing", "HEAD"):
+        assert ci.select(ci.changed_paths(base, tmp_path)) == ci.select(None)
+
+
+@pytest.mark.parametrize("changes", [None, [], ["docs/example.yaml"], ["recipes/words.sh"],
+                                     ["catalog.yaml"], [".nanofaas/sdk"],
                                      ["scripts/prepare.py"], ["functions/contract-tests/images.py"]])
 def test_full_checks(changes):
     pairs, recipes, full = ci.select(changes)
@@ -88,6 +112,7 @@ def test_release_and_plugin():
     import re
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "tags: ['v*']" in workflow
+    assert "github.ref == 'refs/heads/main' && github.event.before" in workflow
     assert "contents: write" not in workflow and "docker push" not in workflow
     for override in ("nanofaas-gradle-plugin", "NANOFAAS_PLUGIN_DIR", "nanofaasPluginDir"):
         assert override not in workflow

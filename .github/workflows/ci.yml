@@ -43,6 +43,6 @@ jobs:
       - run: ./gradlew check
       - name: Test selected consumers and recipes
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha || (github.ref == 'refs/heads/main' && github.event.before) || '' }}
         run: uv run --no-project --with pyyaml python -m scripts.ci
       - run: git diff --exit-code
