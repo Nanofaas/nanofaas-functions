@@ -1,6 +1,7 @@
 """Check which native builds, image contracts and recipes a change selects."""
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -42,7 +43,30 @@ def test_recipe_only_and_docs_only():
     assert ci.select(["README.md"]) == (set(), set(), False)
 
 
-@pytest.mark.parametrize("changes", [None, ["catalog.yaml"], [".nanofaas/sdk"],
+def test_changed_paths_handles_missing_history_and_both_owners_of_rename(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=CI", "-c", "user.email=ci@example.org",
+                        *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    old = "functions/qr-code/go/old name.go"
+    new = "functions/word-stats/go/new\nname.go"
+    for path in (old, new):
+        (tmp_path / path).parent.mkdir(parents=True)
+    (tmp_path / old).write_text("package main\n")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    git("mv", old, new)
+    git("commit", "-qm", "move")
+    paths = ci.changed_paths("HEAD^", tmp_path)
+    assert set(paths) == {old, new}
+    assert ci.select(paths) == ({"qr-code/go", "word-stats/go"}, set(), False)
+    for base in (None, "", "missing", "HEAD"):
+        assert ci.select(ci.changed_paths(base, tmp_path)) == ci.select(None)
+
+
+@pytest.mark.parametrize("changes", [None, [], ["docs/example.yaml"], ["recipes/words.sh"],
+                                     ["catalog.yaml"], [".nanofaas/sdk"],
                                      ["scripts/prepare.py"], ["functions/contract-tests/images.py"]])
 def test_full_checks(changes):
     pairs, recipes, full = ci.select(changes)
@@ -50,7 +74,10 @@ def test_full_checks(changes):
     assert recipes == {"warm-echo", "words", "one-shot"}
     commands = list(ci.checks(changes))
     contracts, = [args for _, args in commands if args[0] == "./functions/contract-tests/run.sh"]
-    assert len(contracts[1:]) == 27
+    reference = {f"{family}/{sdk}" for family in ("word-stats", "json-transform", "roman-numeral")
+                 for sdk in ("java", "java-lite", "python", "javascript", "go", "rust", "bash")}
+    assert reference <= set(contracts[1:])
+    assert len(contracts[1:]) == len(set(contracts[1:])) == 27
     assert all(pair.split("/")[0] in {"word-stats", "json-transform", "roman-numeral", "qr-code"}
                for pair in contracts[1:])
     assert sum(args[0] == "cargo" for _, args in commands) == 1
@@ -88,9 +115,25 @@ def test_release_and_plugin():
     import re
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "tags: ['v*']" in workflow
+    assert "steps.scope.outputs.base" in workflow
     assert "contents: write" not in workflow and "docker push" not in workflow
     for override in ("nanofaas-gradle-plugin", "NANOFAAS_PLUGIN_DIR", "nanofaasPluginDir"):
         assert override not in workflow
     properties = (ROOT / "gradle.properties").read_text()
     assert re.search(r"^nanofaasPluginVersion=\d+\.\d+\.\d+$", properties, re.MULTILINE)
     assert "scripts.ci" in workflow and "./gradlew check" in workflow
+
+
+def test_checks_are_conditioned_on_plan():
+    import yaml
+    steps = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]["check"]["steps"]
+    scope = next(s for s in steps if s.get("id") == "scope")
+    assert "Nanofaas/.github/actions/ci-scope@" in scope["uses"]
+    selected = next(s for s in steps if "python -m scripts.ci" in s.get("run", "")
+                    or "python3 -m scripts.ci" in s.get("run", ""))
+    assert selected["env"]["PR_BASE"] == "${{ steps.scope.outputs.base }}"
+    assert selected["id"] == "verify"
+    for step in steps[steps.index(scope)+1:-1]:
+        assert "steps.scope.outputs.scope" in step["if"]
+    assert steps[-1]["if"] == "always()"
+    assert "steps.verify.outcome" in str(steps[-1])

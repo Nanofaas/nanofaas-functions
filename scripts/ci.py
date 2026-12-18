@@ -1,4 +1,4 @@
-"""Select PR checks from changed paths. Pushes run the complete catalog."""
+"""Select catalog checks from a merge diff. Tags and missing diffs run everything."""
 
 import os
 from pathlib import Path
@@ -16,17 +16,31 @@ CONTRACTS = set(REFERENCE) | {"qr-code"}
 WORKLOAD = "one-shot-workload/rust"
 
 
+def changed_paths(base, cwd=ROOT):
+    if not base:
+        return None
+    # Compare the checked-out tree to the base. Treat a move as a deletion and
+    # an addition so both owners are selected, even across function families.
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD", "--"],
+        cwd=cwd, stdout=subprocess.PIPE,
+    )
+    if diff.returncode:
+        return None
+    return [os.fsdecode(name) for name in diff.stdout.split(b"\0") if name]
+
+
 def select(changes):
     recipes = {p.stem: p for p in (ROOT / "recipes").glob("*.yaml")}
     full = set(PROJECTS), set(recipes), True
-    if changes is None:
+    if not changes:
         return full
     pairs, selected_recipes = set(), set()
     for change in changes:
         path = Path(change)
-        if path in (Path("README.md"), Path("MIGRATION.md")) or path.parts[0] == "docs":
+        if path in (Path("README.md"), Path("MIGRATION.md")):
             continue
-        if path.parent == Path("recipes") and path.stem in recipes:
+        if recipes.get(path.stem) == ROOT / path:
             selected_recipes.add(path.stem)
             continue
         matches = {pair for pair, project in PROJECTS.items() if path.is_relative_to(project)}
@@ -89,12 +103,7 @@ def checks(changes):
 
 
 if __name__ == "__main__":
-    base = os.environ.get("PR_BASE")
-    changes = None
-    if base:
-        diff = subprocess.check_output(
-            ["git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD"], cwd=ROOT, text=True)
-        changes = diff.split("\0")[:-1]
+    changes = changed_paths(os.environ.get("PR_BASE"))
     for directory, command in checks(changes):
         print(f"[{directory}]", *command, flush=True)
         subprocess.run(command, cwd=ROOT / directory, check=True)

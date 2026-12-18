@@ -70,8 +70,10 @@ uv run --no-project --with pyyaml python -m scripts.ci
 The recipe tests verify selection, image contents and HTTP behavior. Source
 tests cover a standalone export, a generated project, a Git catalog and a
 same-name SDK fork. The last command runs all consumer and recipe checks
-unless `PR_BASE` is set to a pull request base commit. Changes to shared
-build inputs trigger the full suite.
+unless `PR_BASE` names a commit to compare with the current checkout.
+CI uses the PR base on pull requests and the previous tip on pushes to
+`main`. Renames select both owners. Release tags, unavailable or empty
+diffs, unknown paths and shared build inputs trigger the full suite.
 
 ## Testing before the SDK release
 

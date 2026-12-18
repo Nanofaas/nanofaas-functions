@@ -1,4 +1,5 @@
 name: Function catalog
+run-name: CI ${{ github.sha }}
 on:
   pull_request:
   push:
@@ -11,6 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -21,28 +25,52 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          submodules: recursive
+      - name: Check documentation and prior verification
+        id: scope
+        uses: Nanofaas/.github/actions/ci-scope@2367e959e1472d421f33510030565e70b62275d5
+      - run: git submodule update --init --recursive
+        if: &verify steps.scope.outputs.scope == 'run' || steps.scope.outputs.scope == 'full'
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        if: *verify
         with:
           distribution: temurin
           java-version: '25'
           cache: gradle
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        if: *verify
         with:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: functions/*/javascript/package-lock.json
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        if: *verify
         with:
           go-version-file: .nanofaas/sdk/sdks/go/go.mod
           cache-dependency-path: functions/*/go/go.sum
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        if: *verify
         with:
           python-version: '3.12'
       - run: rustup default stable
+        if: *verify
       - run: ./gradlew check
+        if: *verify
       - name: Test selected consumers and recipes
+        if: *verify
+        id: verify
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BASE: ${{ steps.scope.outputs.base }}
         run: uv run --no-project --with pyyaml python -m scripts.ci
       - run: git diff --exit-code
+        if: *verify
+      - name: Require planned catalog checks
+        if: always()
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+          VERIFY: ${{ steps.verify.outcome }}
+        run: |
+          case "$SCOPE" in
+            docs|reused) test "$VERIFY" = skipped ;;
+            run|full) test "$VERIFY" = success ;;
+            *) exit 1 ;;
+          esac
