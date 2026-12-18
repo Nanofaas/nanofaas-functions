@@ -74,7 +74,10 @@ def test_full_checks(changes):
     assert recipes == {"warm-echo", "words", "one-shot"}
     commands = list(ci.checks(changes))
     contracts, = [args for _, args in commands if args[0] == "./functions/contract-tests/run.sh"]
-    assert len(contracts[1:]) == 27
+    reference = {f"{family}/{sdk}" for family in ("word-stats", "json-transform", "roman-numeral")
+                 for sdk in ("java", "java-lite", "python", "javascript", "go", "rust", "bash")}
+    assert reference <= set(contracts[1:])
+    assert len(contracts[1:]) == len(set(contracts[1:])) == 27
     assert all(pair.split("/")[0] in {"word-stats", "json-transform", "roman-numeral", "qr-code"}
                for pair in contracts[1:])
     assert sum(args[0] == "cargo" for _, args in commands) == 1
@@ -112,10 +115,25 @@ def test_release_and_plugin():
     import re
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "tags: ['v*']" in workflow
-    assert "github.ref == 'refs/heads/main' && github.event.before" in workflow
+    assert "steps.scope.outputs.base" in workflow
     assert "contents: write" not in workflow and "docker push" not in workflow
     for override in ("nanofaas-gradle-plugin", "NANOFAAS_PLUGIN_DIR", "nanofaasPluginDir"):
         assert override not in workflow
     properties = (ROOT / "gradle.properties").read_text()
     assert re.search(r"^nanofaasPluginVersion=\d+\.\d+\.\d+$", properties, re.MULTILINE)
     assert "scripts.ci" in workflow and "./gradlew check" in workflow
+
+
+def test_checks_are_conditioned_on_plan():
+    import yaml
+    steps = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]["check"]["steps"]
+    scope = next(s for s in steps if s.get("id") == "scope")
+    assert "Nanofaas/.github/actions/ci-scope@" in scope["uses"]
+    selected = next(s for s in steps if "python -m scripts.ci" in s.get("run", "")
+                    or "python3 -m scripts.ci" in s.get("run", ""))
+    assert selected["env"]["PR_BASE"] == "${{ steps.scope.outputs.base }}"
+    assert selected["id"] == "verify"
+    for step in steps[steps.index(scope)+1:-1]:
+        assert "steps.scope.outputs.scope" in step["if"]
+    assert steps[-1]["if"] == "always()"
+    assert "steps.verify.outcome" in str(steps[-1])
