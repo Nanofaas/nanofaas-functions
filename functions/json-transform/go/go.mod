@@ -2,7 +2,7 @@ module github.com/Nanofaas/nanofaas-functions/functions/json-transform/go
 
 go 1.26.0
 
-require github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.0
+require github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.1
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect

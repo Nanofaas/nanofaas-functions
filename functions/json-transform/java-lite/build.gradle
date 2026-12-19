@@ -7,7 +7,7 @@ repositories { mavenCentral() }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 dependencies {
-    def sdk = implementation('io.github.nanofaas:sdk-java-lite:0.24.0')
+    def sdk = implementation('io.github.nanofaas:sdk-java-lite:0.24.1')
     if (sdk.version != gradle.sdkVersion) {
         throw new GradleException("SDK dependency ${sdk.version} differs from deploy.yaml ${gradle.sdkVersion}")
     }
