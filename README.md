@@ -75,6 +75,25 @@ CI uses the PR base on pull requests and the previous tip on pushes to
 `main`. Renames select both owners. Release tags, unavailable or empty
 diffs, unknown paths and shared build inputs trigger the full suite.
 
+## Updating the pinned SDK
+
+Start from a clean checkout with the SDK submodule initialized and the
+toolchains listed above. Select Node from `.node-version`. For example,
+to adopt SDK 0.24.1, run the following from the catalog root.
+
+```sh
+python3 -m scripts.update_sdk 0.24.1
+git diff --submodule=short
+./gradlew check
+```
+
+The maintenance command checks the catalog range and fetches both SDK
+tags from the submodule origin. They must identify the same commit and
+match its catalog version. It prepares the deployment pins and Java
+dependencies in a temporary tree and uses uv, Cargo, Go and npm for
+their own lockfiles. Review the changes and commit the SDK gitlink,
+manifests and locks together. Regular builds never run the updater.
+
 ## Testing before the SDK release
 
 The SDK gitlink and plugin commit must be reachable before hosted CI can run.
@@ -87,8 +106,9 @@ the checks above. The two tags exist only in the temporary mirror.
 rev=$(git rev-parse HEAD:.nanofaas/sdk)
 mirror=$(mktemp -d)
 git clone --no-local --no-tags "$SDK_ROOT" "$mirror"
-git -C "$mirror" tag v0.24.0 "$rev"
-git -C "$mirror" tag sdks/go/v0.24.0 "$rev"
+version=$(git -C "$mirror" show "$rev:catalog.yaml" | jq -r .version)
+git -C "$mirror" tag "v$version" "$rev"
+git -C "$mirror" tag "sdks/go/v$version" "$rev"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$mirror.insteadOf"
 export GIT_CONFIG_VALUE_0=https://github.com/Nanofaas/nanofaas-sdks
 export CARGO_NET_GIT_FETCH_WITH_CLI=true GOPRIVATE=github.com/Nanofaas/nanofaas-sdks

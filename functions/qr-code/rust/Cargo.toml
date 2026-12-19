@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 base64 = "0.23.1"
-nanofaas-sdk = { version = "=0.24.0", git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "392fd9213c0556d3888fd80d18b9914336bc5f67" }
+nanofaas-sdk = { version = "=0.24.1", git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "6645401d99493079a7cceda1c2a383522926151b" }
 png = "0.18.1"
 qrcode = { version = "0.15.0", default-features = false }
 serde = { version = "1", features = ["derive"] }
