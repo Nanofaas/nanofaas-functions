@@ -62,8 +62,9 @@ def test_range(catalog, version):
 
 def test_conflicting_remote_tags(catalog):
     root, source = catalog
+    git(root / ".nanofaas/sdk", "tag", "-d", "v0.24.1", "sdks/go/v0.24.1")
     git(source, "tag", "-f", "sdks/go/v0.24.1", "v0.24.0")
-    with pytest.raises((ValueError, subprocess.CalledProcessError)):
+    with pytest.raises(ValueError, match="different commits"):
         update_sdk.update(root, "0.24.1")
     assert not git(root, "status", "--porcelain")
 
@@ -99,4 +100,37 @@ def test_mismatched_catalog_version(catalog):
         git(source, "tag", tag)
     with pytest.raises(ValueError, match="catalog version"):
         update_sdk.update(root, "0.24.2")
+    assert not git(root, "status", "--porcelain")
+
+
+def test_link_cannot_modify_external_file(catalog):
+    root, _ = catalog
+    target = root / "functions/demo/java/build.gradle"
+    shared = root.parent / "shared.gradle"
+    original = target.read_text()
+    target.rename(shared)
+    target.symlink_to(shared)
+    git(root, "commit", "-qam", "Linked build")
+    with pytest.raises(ValueError, match="linked"):
+        update_sdk.update(root, "0.24.1")
+    assert shared.read_text() == original
+    assert not git(root, "status", "--porcelain")
+
+
+def test_write_failure_restores_files_and_gitlink(catalog, monkeypatch):
+    root, _ = catalog
+    target = root / "services/java/demo/build.gradle"
+
+    def fail_once(write):
+        def guarded(src, dest, *args, **kwargs):
+            if dest == target:
+                assert "0.24.1" in (root / "functions/demo/java/build.gradle").read_text()
+                raise OSError("write failed")
+            return write(src, dest, *args, **kwargs)
+        return guarded
+
+    monkeypatch.setattr(update_sdk.shutil, "copyfile", fail_once(update_sdk.shutil.copyfile))
+    monkeypatch.setattr(update_sdk.os, "replace", fail_once(update_sdk.os.replace))
+    with pytest.raises(OSError, match="write failed"):
+        update_sdk.update(root, "0.24.1")
     assert not git(root, "status", "--porcelain")

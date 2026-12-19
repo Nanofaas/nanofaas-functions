@@ -79,6 +79,30 @@ def clean(root):
             "Start from a clean checkout, including the SDK submodule")
 
 
+def apply_changes(root, stage, changes, sdk, revision):
+    # Keep replacements and backups on the destination filesystem for os.replace.
+    backup = stage / "originals"
+    for path in changes:
+        relative = path.relative_to(stage)
+        dest = root / relative
+        require(dest.is_file() and not dest.is_symlink(), f"Missing or linked input: {dest}")
+        (backup / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(dest, backup / relative)
+        shutil.copymode(dest, path)
+    clean(root)
+    replaced = []
+    try:
+        for path in changes:
+            relative = path.relative_to(stage)
+            os.replace(path, root / relative)
+            replaced.append(relative)
+        run(sdk, "git", "checkout", "--detach", revision)
+    except BaseException:
+        for relative in reversed(replaced):
+            os.replace(backup / relative, root / relative)
+        raise
+
+
 def update(root, version):
     interval = read(root / "catalog.yaml")["sdkRange"]
     require(interval.startswith("[") and interval.endswith(")"), f"Unsupported sdkRange: {interval}")
@@ -96,10 +120,12 @@ def update(root, version):
     new = dict(old, version=version, rev=release(sdk, version))
     if new == old:
         return
-    with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory(dir=root / ".nanofaas") as work:
         stage = Path(work)
         for folder in ("functions", "services"):
             prepare.export_tree(root, stage, folder)
+        for path in stage.rglob("*"):
+            require(not path.is_symlink(), f"Refusing linked catalog input: {path}")
         archive = None
         changes = []
         for path in manifests:
@@ -119,13 +145,7 @@ def update(root, version):
                 archive = prepare.pack_node(stage / "release", stage)
             files = refresh(manifest.parent, runtime, old, new, archive)
             changes.extend(manifest.with_name(name) for name in files)
-        for path in changes:
-            dest = root / path.relative_to(stage)
-            require(dest.is_file() and not dest.is_symlink(), f"Missing or linked input: {dest}")
-        clean(root)
-        run(sdk, "git", "checkout", "--detach", new["rev"])
-        for path in changes:
-            shutil.copyfile(path, root / path.relative_to(stage))
+        apply_changes(root, stage, changes, sdk, new["rev"])
 
 
 if __name__ == "__main__":
