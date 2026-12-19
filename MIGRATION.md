@@ -1,6 +1,6 @@
 # Function catalog migration
 
-Source repository Nanofaas/nanofaas at `3980a58243153c386fe050025bd9e6049dea5a9e` for every row. The filtered base `3f31977` preserves 132 commits. The original source remains available until the platform migration.
+Every row comes from the [Java repository at `3980a582`](https://github.com/Nanofaas/nanofaas-control-plane-java/tree/3980a58243153c386fe050025bd9e6049dea5a9e). The filtered base `3f31977` preserves 132 commits.
 
 The catalog owns the release version. A standalone family retains its initial 0.1.0 version. Legacy catalog-only manifests take the family name and default image. The Bash runtime uses exec with STDIO. Existing sample identifiers are retained as catalog metadata. The CLI build context is now local to each implementation except the five Rust variants which reference one shared project. The service keeps its original path. Identical payloads share a family file. Where different content uses the same name the implementation file takes precedence. See tests/legacy.json for original settings and payload hashes.
 
