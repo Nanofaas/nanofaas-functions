@@ -2,13 +2,13 @@
 name = "word-stats"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["nanofaas-sdk==0.24.1"]
+dependencies = ["nanofaas-sdk==0.24.2"]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "httpx2"]
 
 [tool.uv.sources]
-nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "6645401d99493079a7cceda1c2a383522926151b", subdirectory = "sdks/python" }
+nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "c91e84e292d147fa9aa176c398cf2e2d06d42b6b", subdirectory = "sdks/python" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
