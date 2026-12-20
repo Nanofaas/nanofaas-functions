@@ -61,11 +61,23 @@ def select(changes):
     return pairs, selected_recipes, False
 
 
-def checks(changes):
+def checks(changes, *, regular=False):
     pairs, recipes, full = select(changes)
     contracts = {pair for pair in pairs if pair.split("/")[0] in CONTRACTS}
     if contracts:
-        yield Path("."), ["./functions/contract-tests/run.sh", *sorted(contracts)]
+        # Shared changes exercise all SDKs via word-stats and every Bash
+        # implementation (its only test is in the image). Also exercise any
+        # explicitly changed family, even if a shared edit forced full scope.
+        images = contracts
+        if regular and full:
+            families = {Path(path).parts[1] for path in changes or []
+                        if path.startswith("functions/")}
+            images = {pair for pair in contracts if pair.startswith("word-stats/")
+                      or pair.endswith("/bash") or pair.split("/")[0] in families}
+        runner = "./functions/contract-tests/run.sh"
+        yield Path("."), [runner, *(["--jvm"] if regular else []), *sorted(images)]
+        if contracts - images:
+            yield Path("."), [runner, "--unit-only", *sorted(contracts - images)]
 
     # The five Rust variants are exercised by the recipe using one shared binary.
     native = sorted(pair for pair in pairs - contracts
@@ -94,8 +106,9 @@ def checks(changes):
             }[sdk]
         if pair == "warm-echo/java":
             yield Path("."), ["python3", "scripts/test-warm-echo.py"]
-            yield project, ["./gradlew", "--max-workers=2", "-PnanofaasRecipeBuildMode=native",
-                            "processAot", "processTestAot"]
+            if not regular:
+                yield project, ["./gradlew", "--max-workers=2", "-PnanofaasRecipeBuildMode=native",
+                                "processAot", "processTestAot"]
     if recipes:
         yield Path("."), ["python3", "scripts/test-recipes.py", *sorted(recipes)]
     if full:
@@ -104,6 +117,6 @@ def checks(changes):
 
 if __name__ == "__main__":
     changes = changed_paths(os.environ.get("PR_BASE"))
-    for directory, command in checks(changes):
+    for directory, command in checks(changes, regular=os.environ.get("REGULAR_CI") == "true"):
         print(f"[{directory}]", *command, flush=True)
         subprocess.run(command, cwd=ROOT / directory, check=True)

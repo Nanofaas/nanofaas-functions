@@ -9,13 +9,14 @@ from scripts import ci
 
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTORY = json.loads((ROOT / "tests/legacy.json").read_text())
+INVENTORY = json.loads((ROOT / "tests/inventory.json").read_text())["implementations"]
 
 
-@pytest.mark.parametrize("entry", INVENTORY.values(), ids=INVENTORY.keys())
-def test_implementation_change(entry):
-    pair = f"{entry['family']}/{entry['sdk']}"
-    selected, recipes, full = ci.select([entry["dest"] + "/deploy.yaml"])
+@pytest.mark.parametrize("path", INVENTORY)
+def test_implementation_change(path):
+    kind, first, second = path.split("/")
+    pair = f"{first}/{second}" if kind == "functions" else f"{second}/{first}"
+    selected, recipes, full = ci.select([path + "/deploy.yaml"])
     assert not full
     if pair.startswith("one-shot-"):
         assert "one-shot-workload/rust" in selected and pair in selected
@@ -137,3 +138,39 @@ def test_checks_are_conditioned_on_plan():
         assert "steps.scope.outputs.scope" in step["if"]
     assert steps[-1]["if"] == "always()"
     assert "steps.verify.outcome" in str(steps[-1])
+
+
+def test_regular_shared_changes_keep_every_consumer_and_sample_images():
+    commands = [args for _, args in ci.checks(["catalog.yaml"], regular=True)]
+    contracts = [args for args in commands if args[0] == "./functions/contract-tests/run.sh"]
+    images, units = contracts
+    assert images[1] == "--jvm" and units[1] == "--unit-only"
+    assert set(images[2:]).isdisjoint(units[2:])
+    assert set(images[2:] + units[2:]) == {pair for pair in ci.PROJECTS
+                                         if pair.split("/")[0] in ci.CONTRACTS}
+    assert set(images[2:]) == {pair for pair in ci.PROJECTS if pair.startswith("word-stats/")
+                               or (pair.endswith("/bash") and pair.split("/")[0] in ci.CONTRACTS)}
+    assert not any("processAot" in args for args in commands)
+    assert any("scripts/test-sources.py" in args for args in commands)
+    assert any("scripts/test-recipes.py" in args for args in commands)
+
+
+def test_regular_changes_keep_explicit_contract_images_even_with_shared_edits():
+    path = "functions/roman-numeral/go/main.go"
+    for changes in [[path], [path, "catalog.yaml"]]:
+        checks = [args for _, args in ci.checks(changes, regular=True)]
+        assert any("--jvm" in args and "roman-numeral/go" in args for args in checks)
+    family = ["functions/qr-code/tests/correctness.json", "catalog.yaml"]
+    images, = [args for _, args in ci.checks(family, regular=True) if "--jvm" in args]
+    assert {pair for pair in ci.PROJECTS if pair.startswith("qr-code/")} <= set(images)
+
+
+def test_regular_workflow_keeps_extended_checks_for_manual_runs_and_tags():
+    import yaml
+    workflow = yaml.load((ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
+    assert "workflow_dispatch" in workflow["on"]
+    job = workflow["jobs"]["check"]
+    assert job["runs-on"] == "ubuntu-24.04"
+    verify, = [step for step in job["steps"] if step.get("id") == "verify"]
+    assert verify["env"]["REGULAR_CI"] == (
+        "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}")
