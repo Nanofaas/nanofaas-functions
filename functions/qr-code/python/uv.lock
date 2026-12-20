@@ -98,8 +98,8 @@ wheels = [
 
 [[package]]
 name = "nanofaas-sdk"
-version = "0.24.1"
-source = { git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=6645401d99493079a7cceda1c2a383522926151b#6645401d99493079a7cceda1c2a383522926151b" }
+version = "0.24.2"
+source = { git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=c91e84e292d147fa9aa176c398cf2e2d06d42b6b#c91e84e292d147fa9aa176c398cf2e2d06d42b6b" }
 dependencies = [
     { name = "fastapi" },
     { name = "prometheus-client" },
@@ -396,7 +396,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "nanofaas-sdk", git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=6645401d99493079a7cceda1c2a383522926151b" },
+    { name = "nanofaas-sdk", git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=c91e84e292d147fa9aa176c398cf2e2d06d42b6b" },
     { name = "qrcode", extras = ["pil"] },
 ]
 
