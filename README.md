@@ -72,8 +72,14 @@ tests cover a standalone export, a generated project, a Git catalog and a
 same-name SDK fork. The last command runs all consumer and recipe checks
 unless `PR_BASE` names a commit to compare with the current checkout.
 CI uses the PR base on pull requests and the previous tip on pushes to
-`main`. Renames select both owners. Release tags, unavailable or empty
-diffs, unknown paths and shared build inputs trigger the full suite.
+`main`. Renames select both owners. On Linux AMD64, PR and main runs keep
+all selected consumer tests and recipes, using JVM builds. For shared
+inputs, unknown paths and unavailable or empty diffs they test all consumers
+and run HTTP image contracts for word-stats in all seven runtimes, every
+Bash implementation and any directly changed family. Set `REGULAR_CI=true`
+to reproduce this selection locally. Manual dispatch and `v*` tags run
+all 27 HTTP image contracts and Spring AOT processing. AOT processing
+checks generated code without compiling a GraalVM native image.
 
 ## Updating the pinned SDK
 

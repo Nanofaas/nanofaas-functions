@@ -1,6 +1,7 @@
 name: Function catalog
 run-name: CI ${{ github.sha }}
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -15,7 +16,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/build/cargo-target
@@ -59,6 +60,7 @@ jobs:
         if: *verify
         id: verify
         env:
+          REGULAR_CI: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
           PR_BASE: ${{ steps.scope.outputs.base }}
         run: uv run --no-project --with pyyaml python -m scripts.ci
       - run: git diff --exit-code
