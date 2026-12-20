@@ -1,0 +1,584 @@
+{
+  "implementations": {
+    "functions/binary-envelope/java": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/binary-envelope-java:latest",
+        "name": "binary-envelope-java",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "java"
+    },
+    "functions/figlet/bash": {
+      "fields": {
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/figlet:latest",
+        "name": "figlet",
+        "runtimeMode": "STDIO",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "exec"
+    },
+    "functions/figlet/java": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/java-figlet:latest",
+        "name": "figlet",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "java"
+    },
+    "functions/handler-envelope/bash": {
+      "fields": {
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/handler-envelope-exec:latest",
+        "name": "handler-envelope-exec",
+        "runtimeMode": "STDIO",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "exec"
+    },
+    "functions/handler-envelope/go": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/handler-envelope-go:latest",
+        "name": "handler-envelope-go",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "go"
+    },
+    "functions/handler-envelope/java": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/handler-envelope:latest",
+        "name": "handler-envelope",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "java"
+    },
+    "functions/handler-envelope/javascript": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/handler-envelope-javascript:latest",
+        "name": "handler-envelope-javascript",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "javascript"
+    },
+    "functions/handler-envelope/python": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/handler-envelope-python:latest",
+        "name": "handler-envelope-python",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "python"
+    },
+    "functions/json-transform/bash": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/bash-json-transform:e2e",
+        "name": "json-transform"
+      },
+      "flags": {},
+      "runtime": "exec"
+    },
+    "functions/json-transform/go": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/go-json-transform:e2e",
+        "name": "json-transform"
+      },
+      "flags": {},
+      "runtime": "go"
+    },
+    "functions/json-transform/java": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/java-json-transform:e2e",
+        "name": "json-transform"
+      },
+      "flags": {},
+      "runtime": "java"
+    },
+    "functions/json-transform/java-lite": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/java-lite-json-transform:e2e",
+        "name": "json-transform"
+      },
+      "flags": {},
+      "runtime": "java-lite"
+    },
+    "functions/json-transform/javascript": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/json-transform-javascript:latest",
+        "name": "json-transform-javascript",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "javascript"
+    },
+    "functions/json-transform/python": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/python-json-transform:e2e",
+        "name": "json-transform"
+      },
+      "flags": {},
+      "runtime": "python"
+    },
+    "functions/json-transform/rust": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-json-transform:latest",
+        "name": "json-transform-rust",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "rust"
+    },
+    "functions/mlimage/python": {
+      "fields": {
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/mlimage:latest",
+        "name": "mlimage",
+        "timeoutMs": 5000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "python"
+    },
+    "functions/one-shot-arithmetic/rust": {
+      "fields": {
+        "concurrency": 1,
+        "env": {
+          "FUNCTION_HANDLER": "one-shot-arithmetic",
+          "NANOFAAS_MAX_CONCURRENT_HANDLERS": "1"
+        },
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-one-shot-arithmetic:local",
+        "maxRetries": 0,
+        "name": "one-shot-arithmetic-rust",
+        "runtimeMode": "HTTP",
+        "timeoutMs": 30000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "rust"
+    },
+    "functions/one-shot-matrix/rust": {
+      "fields": {
+        "concurrency": 1,
+        "env": {
+          "FUNCTION_HANDLER": "one-shot-matrix",
+          "NANOFAAS_MAX_CONCURRENT_HANDLERS": "1"
+        },
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-one-shot-matrix:local",
+        "maxRetries": 0,
+        "name": "one-shot-matrix-rust",
+        "runtimeMode": "HTTP",
+        "timeoutMs": 30000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "rust"
+    },
+    "functions/one-shot-memory/rust": {
+      "fields": {
+        "concurrency": 1,
+        "env": {
+          "FUNCTION_HANDLER": "one-shot-memory",
+          "NANOFAAS_MAX_CONCURRENT_HANDLERS": "1"
+        },
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-one-shot-memory:local",
+        "maxRetries": 0,
+        "name": "one-shot-memory-rust",
+        "runtimeMode": "HTTP",
+        "timeoutMs": 30000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "rust"
+    },
+    "functions/one-shot-mixed/rust": {
+      "fields": {
+        "concurrency": 1,
+        "env": {
+          "FUNCTION_HANDLER": "one-shot-mixed",
+          "NANOFAAS_MAX_CONCURRENT_HANDLERS": "1"
+        },
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-one-shot-mixed:local",
+        "maxRetries": 0,
+        "name": "one-shot-mixed-rust",
+        "runtimeMode": "HTTP",
+        "timeoutMs": 30000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "rust"
+    },
+    "functions/one-shot-sort/rust": {
+      "fields": {
+        "concurrency": 1,
+        "env": {
+          "FUNCTION_HANDLER": "one-shot-sort",
+          "NANOFAAS_MAX_CONCURRENT_HANDLERS": "1"
+        },
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-one-shot-sort:local",
+        "maxRetries": 0,
+        "name": "one-shot-sort-rust",
+        "runtimeMode": "HTTP",
+        "timeoutMs": 30000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "rust"
+    },
+    "functions/one-shot-workload/rust": {
+      "fields": {
+        "concurrency": 1,
+        "env": {
+          "FUNCTION_HANDLER": "one-shot-workload",
+          "NANOFAAS_MAX_CONCURRENT_HANDLERS": "1"
+        },
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-one-shot-workload:local",
+        "maxRetries": 0,
+        "name": "one-shot-workload-rust",
+        "runtimeMode": "HTTP",
+        "timeoutMs": 30000
+      },
+      "flags": {
+        "push": false
+      },
+      "runtime": "rust"
+    },
+    "functions/qr-code/bash": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/qr-code:latest",
+        "name": "qr-code-exec",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "exec"
+    },
+    "functions/qr-code/go": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/qr-code:latest",
+        "name": "qr-code-go",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "go"
+    },
+    "functions/qr-code/java": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/qr-code:latest",
+        "name": "qr-code-java",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "java"
+    },
+    "functions/qr-code/javascript": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/qr-code:latest",
+        "name": "qr-code-javascript",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "javascript"
+    },
+    "functions/qr-code/python": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/qr-code:latest",
+        "name": "qr-code-python",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "python"
+    },
+    "functions/qr-code/rust": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-qr-code:latest",
+        "name": "qr-code-rust",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "rust"
+    },
+    "functions/roman-numeral/bash": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/roman-numeral:latest",
+        "name": "roman-numeral-exec",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "exec"
+    },
+    "functions/roman-numeral/go": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/roman-numeral:latest",
+        "name": "roman-numeral-go",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "go"
+    },
+    "functions/roman-numeral/java": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/roman-numeral:latest",
+        "name": "roman-numeral-java",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "java"
+    },
+    "functions/roman-numeral/java-lite": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/java-lite-roman-numeral:e2e",
+        "name": "roman-numeral"
+      },
+      "flags": {},
+      "runtime": "java-lite"
+    },
+    "functions/roman-numeral/javascript": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/roman-numeral:latest",
+        "name": "roman-numeral-javascript",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "javascript"
+    },
+    "functions/roman-numeral/python": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/roman-numeral:latest",
+        "name": "roman-numeral-python",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "python"
+    },
+    "functions/roman-numeral/rust": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-roman-numeral:latest",
+        "name": "roman-numeral-rust",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "rust"
+    },
+    "functions/word-stats/bash": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/bash-word-stats:e2e",
+        "name": "word-stats"
+      },
+      "flags": {},
+      "runtime": "exec"
+    },
+    "functions/word-stats/go": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/go-word-stats:e2e",
+        "name": "word-stats"
+      },
+      "flags": {},
+      "runtime": "go"
+    },
+    "functions/word-stats/java": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/java-word-stats:e2e",
+        "name": "word-stats"
+      },
+      "flags": {},
+      "runtime": "java"
+    },
+    "functions/word-stats/java-lite": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/java-lite-word-stats:e2e",
+        "name": "word-stats"
+      },
+      "flags": {},
+      "runtime": "java-lite"
+    },
+    "functions/word-stats/javascript": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/word-stats-javascript:latest",
+        "name": "word-stats-javascript",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "javascript"
+    },
+    "functions/word-stats/python": {
+      "fields": {
+        "image": "127.0.0.1:5000/nanofaas/python-word-stats:e2e",
+        "name": "word-stats"
+      },
+      "flags": {},
+      "runtime": "python"
+    },
+    "functions/word-stats/rust": {
+      "fields": {
+        "concurrency": 2,
+        "executionMode": "DEPLOYMENT",
+        "image": "nanofaas/rust-word-stats:latest",
+        "name": "word-stats-rust",
+        "timeoutMs": 10000
+      },
+      "flags": {
+        "platform": "linux/amd64",
+        "push": true
+      },
+      "runtime": "rust"
+    },
+    "services/java/warm-echo": {
+      "fields": {
+        "executionMode": "DEPLOYMENT",
+        "image": "localhost:5000/nanofaas/java-warm-echo:e2e",
+        "name": "warm-echo"
+      },
+      "flags": {},
+      "runtime": "java"
+    }
+  },
+  "payloads": {
+    "functions/figlet/java/payloads/happy-path.json": "e24154dd089f5ede2d1cf7ac0df23683782d2cd40721b5dceafa0395242331a7",
+    "functions/figlet/java/payloads/missing-input.json": "abdd24cd4a3ffd2764cde8563d9f369edd1a0a978805e3d036ac1bde21ee8475",
+    "functions/json-transform/payloads/happy-path.json": "1db411294ddcfe80103eec69abb74ff9cf0c58c3a2ba7cdea73e4c149bc24cdd",
+    "functions/json-transform/payloads/missing-input.json": "0332b2ae13a37b1e4bd1c6afa2c6e247329597e98ace0d370d849443a318f468",
+    "functions/json-transform/payloads/performance-large.json": "3c222e695921da46517069c6252803b72fbba59fa8d778a14ee64985e16371dd",
+    "functions/json-transform/payloads/performance-medium.json": "f362c9e30b555288310a7f2a9b9eb35160fae049265d69ceca75d05122782e83",
+    "functions/json-transform/payloads/performance-small.json": "16281cbe5e895df3f2bc4d14d902083eff7d69856469a09e26ac9f2f67189d6e",
+    "functions/mlimage/python/payloads/vulture_request.json": "bcef4675f5682bb86f7a96aeb71500a4105f2c6637b5e8a52556abd6386e207a",
+    "functions/roman-numeral/java-lite/payloads/missing-input.json": "2906257d87e2e0671d933bdba810380fd15b49bc7d2cb8392861a0e807db8a4c",
+    "functions/roman-numeral/payloads/happy-path.json": "5e67bdb72ffb083de0c778006de692b8cfd557158ffcf436866273813e960eb7",
+    "functions/roman-numeral/payloads/missing-input.json": "a763521f4578097cbd1315cae1ec7d0c98cce57639ff8b63b5725ad43515d218",
+    "functions/roman-numeral/payloads/performance-large.json": "c3e072fa46e4f140fd5bb4a4c863be465c4c0722beffb453e11663a55454bcfb",
+    "functions/roman-numeral/payloads/performance-medium.json": "a6bc59a7c75eab7c3c3d0d13f4fab115c7d02642a2219979e1ea5f691b927242",
+    "functions/roman-numeral/payloads/performance-small.json": "6149155fae11a16c4f249ea9f2b64ce043509b1cf3ff7feb8a374a52c4ca022c",
+    "functions/word-stats/javascript/payloads/missing-input.json": "794974897835fd15da5fdfd7ec80455456a677087f57195131aebec9e8bde0be",
+    "functions/word-stats/payloads/happy-path.json": "0862bbfdd945ea8487d05909d8d6afebe2b15dd63a0df5067e7461c1f9b908b6",
+    "functions/word-stats/payloads/missing-input.json": "cc9204316c79b0aa7be089ed4c35cf3cd872dc254fdd9b6390904360bee14e70",
+    "functions/word-stats/payloads/performance-large.json": "9401cab5550c401a1dccbfac8a8a4e69d77c722f41f98e7fd0348dff7133034f",
+    "functions/word-stats/payloads/performance-medium.json": "add6c51f3c197b6b2929383a56a288193d2f88d89a9225a198a3c9549ff0986f",
+    "functions/word-stats/payloads/performance-small.json": "f9627a411fff32653575534029c23872df5eb5c01a211df798b98f57aa45e68e"
+  }
+}

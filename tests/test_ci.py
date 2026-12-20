@@ -9,13 +9,14 @@ from scripts import ci
 
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTORY = json.loads((ROOT / "tests/legacy.json").read_text())
+INVENTORY = json.loads((ROOT / "tests/inventory.json").read_text())["implementations"]
 
 
-@pytest.mark.parametrize("entry", INVENTORY.values(), ids=INVENTORY.keys())
-def test_implementation_change(entry):
-    pair = f"{entry['family']}/{entry['sdk']}"
-    selected, recipes, full = ci.select([entry["dest"] + "/deploy.yaml"])
+@pytest.mark.parametrize("path", INVENTORY)
+def test_implementation_change(path):
+    kind, first, second = path.split("/")
+    pair = f"{first}/{second}" if kind == "functions" else f"{second}/{first}"
+    selected, recipes, full = ci.select([path + "/deploy.yaml"])
     assert not full
     if pair.startswith("one-shot-"):
         assert "one-shot-workload/rust" in selected and pair in selected
