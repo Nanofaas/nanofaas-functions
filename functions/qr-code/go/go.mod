@@ -3,7 +3,7 @@ module github.com/Nanofaas/nanofaas-functions/functions/qr-code/go
 go 1.26.0
 
 require (
-	github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.2
+	github.com/Nanofaas/nanofaas-sdks/sdks/go v0.25.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 )
 

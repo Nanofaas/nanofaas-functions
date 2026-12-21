@@ -137,8 +137,8 @@ wheels = [
 
 [[package]]
 name = "nanofaas-sdk"
-version = "0.24.2"
-source = { git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=c91e84e292d147fa9aa176c398cf2e2d06d42b6b#c91e84e292d147fa9aa176c398cf2e2d06d42b6b" }
+version = "0.25.0"
+source = { git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd#2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd" }
 dependencies = [
     { name = "fastapi" },
     { name = "prometheus-client" },
@@ -414,7 +414,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "nanofaas-sdk", git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=c91e84e292d147fa9aa176c398cf2e2d06d42b6b" }]
+requires-dist = [{ name = "nanofaas-sdk", git = "https://github.com/Nanofaas/nanofaas-sdks?subdirectory=sdks%2Fpython&rev=2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd" }]
 
 [package.metadata.requires-dev]
 dev = [

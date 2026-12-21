@@ -1,5 +1,5 @@
-github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.2 h1:8GDEH5dNMG3IB3i3CJqi+KrD/TmlU2AnaxCm0CKm4Jw=
-github.com/Nanofaas/nanofaas-sdks/sdks/go v0.24.2/go.mod h1:gzvo8w5A5Ovs6rOLZXc3mfsnLa3IGI6l8K4h42I+eBs=
+github.com/Nanofaas/nanofaas-sdks/sdks/go v0.25.0 h1:QIgfx06t/a+5cEvwrLysu1btI9/9kaOUSjqsybwXozI=
+github.com/Nanofaas/nanofaas-sdks/sdks/go v0.25.0/go.mod h1:gzvo8w5A5Ovs6rOLZXc3mfsnLa3IGI6l8K4h42I+eBs=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=

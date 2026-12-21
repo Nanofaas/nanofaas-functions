@@ -20,7 +20,7 @@
   },
   "sdkSource": {
     "git": "https://github.com/Nanofaas/nanofaas-sdks",
-    "rev": "c91e84e292d147fa9aa176c398cf2e2d06d42b6b",
-    "version": "0.24.2"
+    "rev": "2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd",
+    "version": "0.25.0"
   }
 }
