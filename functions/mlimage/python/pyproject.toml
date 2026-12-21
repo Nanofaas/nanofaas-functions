@@ -7,13 +7,13 @@ dependencies = [
     "waitress",
     "torch==2.14.1",
     "torchvision==0.29.1",
-    "nanofaas-sdk==0.24.2",
+    "nanofaas-sdk==0.25.0",
     # handler.py downloads the ImageNet class labels with it.
     "requests",
 ]
 
 [tool.uv.sources]
-nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "c91e84e292d147fa9aa176c398cf2e2d06d42b6b", subdirectory = "sdks/python" }
+nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd", subdirectory = "sdks/python" }
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 

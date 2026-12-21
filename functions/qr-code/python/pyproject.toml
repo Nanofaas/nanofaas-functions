@@ -2,13 +2,13 @@
 name = "qr-code"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["nanofaas-sdk==0.24.2", "qrcode[pil]"]
+dependencies = ["nanofaas-sdk==0.25.0", "qrcode[pil]"]
 
 [dependency-groups]
 dev = ["pytest>=7.4.0"]
 
 [tool.uv.sources]
-nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "c91e84e292d147fa9aa176c398cf2e2d06d42b6b", subdirectory = "sdks/python" }
+nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd", subdirectory = "sdks/python" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
