@@ -35,7 +35,7 @@ the `java-lite` implementation. The five Rust one-shot handlers share the
 `one-shot-workload/rust` build. The service lives in `services/java/warm-echo`.
 Catalog and deployment metadata use JSON syntax within YAML files so the
 bootstrap scripts can read them with the standard library. The catalog has its
-own version and accepts SDK versions in `[0.24.0,0.25.0)`. Keep each deploy
+own version and accepts SDK versions in `[0.25.0,0.26.0)`. Keep each deploy
 pin, native dependency, lockfile and SDK gitlink consistent.
 
 ## Assemble recipes
