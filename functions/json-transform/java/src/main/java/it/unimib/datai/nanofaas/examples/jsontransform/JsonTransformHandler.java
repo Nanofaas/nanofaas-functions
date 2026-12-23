@@ -65,7 +65,7 @@ public class JsonTransformHandler implements FunctionHandler {
 
         Map<Object, List<Map<String, Object>>> grouped = data.stream()
                 .collect(Collectors.groupingBy(
-                        item -> item.getOrDefault(groupBy, "null"),
+                        item -> String.valueOf(item.get(groupBy)),
                         LinkedHashMap::new,
                         Collectors.toList()));
 
