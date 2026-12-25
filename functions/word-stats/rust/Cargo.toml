@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-nanofaas-sdk = { version = "=0.25.0", git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd" }
+nanofaas-sdk = { version = "=0.25.1", git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "4933a7a7e64b3331ee82fbe38a7bde9222ce4e25" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 unicode-general-category = "1.1"

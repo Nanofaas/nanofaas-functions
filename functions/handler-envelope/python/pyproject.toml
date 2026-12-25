@@ -2,13 +2,13 @@
 name = "handler-envelope"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["nanofaas-sdk==0.25.0"]
+dependencies = ["nanofaas-sdk==0.25.1"]
 
 [dependency-groups]
 dev = ["pytest>=8.0"]
 
 [tool.uv.sources]
-nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd", subdirectory = "sdks/python" }
+nanofaas-sdk = { git = "https://github.com/Nanofaas/nanofaas-sdks", rev = "4933a7a7e64b3331ee82fbe38a7bde9222ce4e25", subdirectory = "sdks/python" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
