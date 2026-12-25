@@ -1,3 +1,5 @@
+import json
+
 from nanofaas.sdk import HandlerResponse, nanofaas_function, context
 from statistics import mean
 
@@ -23,7 +25,9 @@ def handle(input_data):
 
     grouped = {}
     for item in data:
-        key = str(item.get(group_by, "null"))
+        key = item.get(group_by)
+        if not isinstance(key, str):
+            key = json.dumps(key)
         if key not in grouped:
             grouped[key] = []
         grouped[key].append(item)

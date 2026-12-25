@@ -19,6 +19,35 @@
       }
     },
     {
+      "name": "groups null and absent keys together",
+      "input": {
+        "data": [
+          {
+            "dept": null
+          },
+          {
+            "salary": 1
+          },
+          {
+            "dept": "eng"
+          },
+          {
+            "dept": true
+          }
+        ],
+        "groupBy": "dept"
+      },
+      "expected": {
+        "groupBy": "dept",
+        "operation": "count",
+        "groups": {
+          "null": 2,
+          "eng": 1,
+          "true": 1
+        }
+      }
+    },
+    {
       "name": "rejects missing group field",
       "input": {"data": []},
       "expected": {"error": "Fields 'data' (array) and 'groupBy' (string) are required"},
