@@ -22,7 +22,7 @@
   "runtimeMode": "STDIO",
   "sdkSource": {
     "git": "https://github.com/Nanofaas/nanofaas-sdks",
-    "rev": "2dfcf116793a517b6fd3da2fcc9ecfc1dd6412cd",
-    "version": "0.25.0"
+    "rev": "4933a7a7e64b3331ee82fbe38a7bde9222ce4e25",
+    "version": "0.25.1"
   }
 }
